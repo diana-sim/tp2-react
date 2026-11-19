@@ -12,6 +12,10 @@ import { iniciales, nombreVisible } from '../lib/personas.js';
 import EtiquetaSituacion from './EtiquetaSituacion.jsx';
 import MarcaCompartida from './MarcaCompartida.jsx';
 import Mascota from './Mascota.jsx';
+import LogoGoogle from './LogoGoogle.jsx';
+import { feriadosEntre } from '../services/feriados.js';
+import { calendarConfigurado } from '../services/googleCalendar.js';
+import { claveFecha } from '../lib/formato.js';
 
 const COLOR_ANILLO = { rojo: '#F2A8C4', ambar: '#F0B47E', oliva: '#A8C86E', gris: '#A8C86E', celeste: '#86C3D8' };
 
@@ -20,7 +24,7 @@ const COLOR_ANILLO = { rojo: '#F2A8C4', ambar: '#F0B47E', oliva: '#A8C86E', gris
 // onActualizar(cambios, mensaje) guarda en Firestore solo los campos que cambian.
 export default function PanelDetalle({
   tarea, ritmo, hpd, materias, uid, onActualizar, onEliminar, onCerrar,
-  onInvitar, onCancelarInvitacion, onQuitarMiembro,
+  onInvitar, onCancelarInvitacion, onQuitarMiembro, feriados = {}, onPasarACalendar,
 }) {
   const sit = situacion(tarea, ritmo.factor, hpd);
   const terminada = tarea.estado === 'terminada';
@@ -68,6 +72,10 @@ export default function PanelDetalle({
               <Mascota pose="preocupada" tamano={56} />
               <p className="alerta">La fecha ya pasó. Si todavía la tenés que entregar, cambiá la fecha con <b>Editar</b> o hablalo con el profe. Si ya la entregaste, marcala como terminada.</p>
             </div>
+          )}
+
+          {!terminada && tarea.fechaEntrega && (
+            <Agenda tarea={tarea} uid={uid} feriados={feriados} onPasarACalendar={onPasarACalendar} />
           )}
 
           {/* ---------- avance ---------- */}
@@ -316,6 +324,51 @@ function Links({ tarea, onActualizar }) {
                value={url} onChange={e => { setUrl(e.target.value); setError(''); }} />
         <button className="btn btn-sm" type="submit">+ Sumar</button>
       </form>
+    </div>
+  );
+}
+
+// Feriados hasta la entrega (API de feriados) y botón para agendarla en Google Calendar (API de Google). v4
+function Agenda({ tarea, uid, feriados, onPasarACalendar }) {
+  const [guardando, setGuardando] = useState(false);
+  const hoy = claveFecha(new Date());
+  const enElMedio = feriadosEntre(feriados, hoy, tarea.fechaEntrega);
+  const caeFeriado = feriados[tarea.fechaEntrega];
+  const antes = enElMedio.filter(f => f.fecha !== tarea.fechaEntrega);
+  const yaAgendada = Boolean(tarea.eventosGoogle?.[uid]);
+
+  if (!calendarConfigurado && !enElMedio.length) return null;
+
+  const agendar = async () => {
+    setGuardando(true);
+    await onPasarACalendar();
+    setGuardando(false);
+  };
+
+  return (
+    <div className="agenda-panel">
+      {caeFeriado && (
+        <p className="nota-feriado"><span className="punto punto-feriado"></span>
+          <span><b>Ojo: la fecha de entrega cae feriado</b> ({caeFeriado.nombre}). Confirmá con la cátedra si se mantiene.</span>
+        </p>
+      )}
+      {antes.length > 0 && (
+        <p className="nota-feriado"><span className="punto punto-feriado"></span>
+          <span>
+            Hasta la entrega {antes.length === 1 ? 'hay un feriado' : `hay ${antes.length} feriados`}:{' '}
+            {antes.map(f => `${fmtFecha(f.fecha)} (${f.nombre})`).join(', ')}. Puede ser tiempo extra para avanzar.
+          </span>
+        </p>
+      )}
+      {calendarConfigurado && (
+        <button className="btn btn-sm btn-google" onClick={agendar} disabled={guardando}>
+          <LogoGoogle />
+          {guardando ? 'Conectando con Google…' : yaAgendada ? 'Actualizar en Google Calendar' : 'Agregar a Google Calendar'}
+        </button>
+      )}
+      {calendarConfigurado && yaAgendada && !guardando && (
+        <span className="nota">Si cambiás la fecha o el título, tocalo de nuevo para actualizar el evento.</span>
+      )}
     </div>
   );
 }

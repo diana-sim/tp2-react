@@ -4,9 +4,10 @@ import { saludo, fechaDeHoy, claveFecha } from '../lib/formato.js';
 import FilaTarea from '../components/FilaTarea.jsx';
 import MarcaCompartida from '../components/MarcaCompartida.jsx';
 import Mascota from '../components/Mascota.jsx';
+import { feriadosEntre } from '../services/feriados.js';
 
 // Sección "Hoy": un resumen para arrancar el día sin tener que mirar todo.
-export default function VistaHoy({ tareas, ritmo, hpd, nombre, onAbrir, onNueva, onVerEntregas, onVerRitmo }) {
+export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, onAbrir, onNueva, onVerEntregas, onVerRitmo }) {
   // "Buenas noches, Diana" (si no cargó nombre, solo "Buenas noches")
   const titulo = nombre ? `${saludo()}, ${nombre}` : saludo();
 
@@ -43,6 +44,12 @@ export default function VistaHoy({ tareas, ritmo, hpd, nombre, onAbrir, onNueva,
 
   const hoy = claveFecha(new Date());
   const manana = claveFecha(new Date(Date.now() + 86400000));
+  // Feriados de los próximos 14 días (API externa): se mezclan con las entregas en la agenda.
+  const en14 = claveFecha(new Date(Date.now() + 14 * 86400000));
+  const proxFeriados = feriadosEntre(feriados, hoy, en14);
+  const entregasPorFecha = Object.fromEntries(agenda);
+  const fechasAgenda = [...new Set([...agenda.map(([f]) => f), ...proxFeriados.map(f => f.fecha)])].sort();
+
   const nombreDia = f => (f === hoy ? 'Hoy' : f === manana ? 'Mañana' : new Date(f + 'T12:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }));
 
   const resumen = activas.length === 0
@@ -89,14 +96,16 @@ export default function VistaHoy({ tareas, ritmo, hpd, nombre, onAbrir, onNueva,
             <h2>Próximas 2 semanas</h2>
             <button className="link-btn" onClick={() => onVerEntregas('calendario')}>Ver calendario →</button>
           </div>
-          {agenda.length === 0 ? (
-            <p className="aviso">No vence nada en los próximos 14 días.</p>
-          ) : (
-            agenda.map(([fecha, lista]) => (
+          {agenda.length === 0 && <p className="aviso">No vence nada en los próximos 14 días.</p>}
+          {fechasAgenda.length > 0 && (
+            fechasAgenda.map(fecha => (
               <div key={fecha} className="agenda-f">
                 <span className={'agenda-d' + (fecha === hoy ? ' hoy' : '')}>{nombreDia(fecha)}</span>
                 <div className="agenda-l">
-                  {lista.map(t => (
+                  {feriados[fecha] && (
+                    <span className="chip chip-feriado" title="Feriado nacional">Feriado · {feriados[fecha].nombre}</span>
+                  )}
+                  {(entregasPorFecha[fecha] || []).map(t => (
                     <button key={t.id} className={'chip chip-' + situacion(t, ritmo.factor, hpd).color} onClick={() => onAbrir(t.id)}>
                       <MarcaCompartida tarea={t} tamano={12} />
                       {t.titulo} <span className="chip-m">· {t.materia}</span>

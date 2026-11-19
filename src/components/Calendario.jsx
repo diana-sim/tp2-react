@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { situacion } from '../lib/calculos.js';
 import { claveFecha, fmtFecha } from '../lib/formato.js';
 import MarcaCompartida from './MarcaCompartida.jsx';
+import { calendarConfigurado } from '../services/googleCalendar.js';
+import { feriadosEntre } from '../services/feriados.js';
+import LogoGoogle from './LogoGoogle.jsx';
 
 const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
@@ -16,7 +19,8 @@ function Chip({ t, ritmo, hpd, onAbrir }) {
 }
 
 // Vista Calendario: un mes, con cada entrega en su fecha.
-export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
+// Los feriados vienen de una API externa (ver services/feriados.js).
+export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir, onPasarTodasACalendar }) {
   // Guardamos el primer día del mes que se está mirando.
   const [mes, setMes] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
 
@@ -43,6 +47,8 @@ export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
   const hoy = claveFecha(new Date());
   const props = { ritmo, hpd, onAbrir }; // lo que necesita cada Chip
   const delMes = celdas.filter(Boolean).flatMap(d => porFecha[claveFecha(d)] || []);
+  const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
+  const feriadosDelMes = feriadosEntre(feriados, claveFecha(mes), claveFecha(ultimoDia));
 
   return (
     <div className="cal">
@@ -52,6 +58,11 @@ export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
           <button className="btn btn-sm" onClick={() => cambiarMes(-1)} aria-label="Mes anterior">←</button>
           <button className="btn btn-sm" onClick={irAHoy}>Hoy</button>
           <button className="btn btn-sm" onClick={() => cambiarMes(1)} aria-label="Mes siguiente">→</button>
+          {calendarConfigurado && onPasarTodasACalendar && (
+            <button className="btn btn-sm btn-google" onClick={onPasarTodasACalendar} title="Agrega tus entregas activas a Google Calendar">
+              <LogoGoogle /> Pasar a Google Calendar
+            </button>
+          )}
         </div>
       </div>
 
@@ -61,9 +72,13 @@ export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
           if (!d) return <div key={i} className="cal-celda vacia"></div>;
           const clave = claveFecha(d);
           const deEseDia = porFecha[clave] || [];
+          const feriado = feriados[clave];
           return (
-            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '')}>
-              <span className="cal-num">{d.getDate()}</span>
+            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '') + (feriado ? ' feriado' : '')}>
+              <span className="cal-num">
+                {d.getDate()}
+                {feriado && <span className="cal-feriado" title={feriado.nombre}>{feriado.nombre}</span>}
+              </span>
               <div className="cal-chips">
                 {deEseDia.slice(0, 3).map(t => <Chip key={t.id} t={t} {...props} />)}
                 {deEseDia.length > 3 && <span className="cal-mas">+{deEseDia.length - 3} más</span>}
@@ -89,6 +104,15 @@ export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
         </div>
       )}
 
+      {/* Debajo del mes: qué feriados tiene, con su nombre completo */}
+      {feriadosDelMes.length > 0 && (
+        <p className="cal-feriados-mes">
+          <span className="punto punto-feriado"></span>
+          {feriadosDelMes.length === 1 ? 'Feriado' : 'Feriados'} del mes:{' '}
+          {feriadosDelMes.map(f => `${fmtFecha(f.fecha)} · ${f.nombre}`).join('  —  ')}
+        </p>
+      )}
+
       {sinFecha.length > 0 && (
         <div className="cal-sinfecha">
           <span className="nota">Sin fecha:</span>
@@ -98,3 +122,4 @@ export default function Calendario({ tareas, ritmo, hpd, onAbrir }) {
     </div>
   );
 }
+

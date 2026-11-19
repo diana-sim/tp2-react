@@ -20,6 +20,9 @@ las desarmás en partes y las mirás de la forma que te resulte más cómoda.
   email, esa persona recibe una **solicitud** y decide si se suma. Una vez adentro, todos ven los
   mismos cambios y cada parte puede tener un responsable. Las compartidas llevan un ícono de personitas.
 
+- **APIs externas (v4):** los **feriados de Argentina** se marcan en el calendario, en Hoy y en el
+  detalle, y cada entrega se puede **agregar a Google Calendar** con avisos antes de la fecha.
+
 Cada persona entra con su email y contraseña. Sus datos se guardan en Cloud Firestore
 y la acompañan en cualquier compu o celular.
 
@@ -28,6 +31,8 @@ y la acompañan en cualquier compu o celular.
 - React + Vite
 - Firebase (Authentication con email + Cloud Firestore)
 - Vercel (publicación)
+- API de feriados de [ArgentinaDatos](https://argentinadatos.com/docs/) (sin clave)
+- Google Calendar API + Google Identity Services (OAuth en el navegador)
 
 ## Cómo ejecutarlo
 
@@ -54,6 +59,8 @@ y la acompañan en cualquier compu o celular.
 - `src/services/tareas.js`: **todas** las operaciones con Firestore sobre entregas
   (`getDocs`, `getDoc`, `addDoc`, `updateDoc`, `setDoc`, `deleteDoc`,
   `arrayUnion`, `arrayRemove`, `writeBatch`)
+- `src/services/feriados.js`: lee los feriados de un año (`fetch` a la API de ArgentinaDatos)
+- `src/services/googleCalendar.js`: pide permiso con Google y crea o actualiza el evento de la entrega
 - `src/services/usuarios.js`: directorio de personas, para poder invitar por email
 - `src/components/Compartir.jsx`: invitar personas (solicitud), cancelar invitaciones y quitar miembros
 - `src/components/Solicitudes.jsx`: aviso para aceptar o rechazar solicitudes recibidas
@@ -76,6 +83,7 @@ tareas/{id}
   notas,
   subtareas: [{ id, titulo, horas, estado, asignadoA }],   // asignadoA = uid o null
   links: [{ id, etiqueta, url }],
+  eventosGoogle: { uid: idDelEvento },       // v4: su evento en el Google Calendar de cada persona
 
   propietario: uid,                          // quien la creó: la puede eliminar
   miembros: [uid, ...],                      // quiénes acceden: lo que miran las reglas
@@ -121,3 +129,32 @@ pide Cloud Functions, que necesita el plan de pago de Firebase.
 La lista se trae con `where('miembros', 'array-contains', uid)` y se ordena por fecha en el
 navegador. Combinar ese filtro con un `orderBy` obligaría a crear un índice compuesto a
 mano en la consola de Firebase; para una lista de este tamaño no vale la pena.
+
+## APIs externas (v4)
+
+### Feriados de Argentina
+
+`src/services/feriados.js` hace un `fetch` a `https://api.argentinadatos.com/v1/feriados/{año}`.
+Es pública: no lleva clave ni configuración. La app pide este año y el siguiente al abrirse.
+Si la API no responde, se muestra un aviso en la consola y la app sigue funcionando sin feriados.
+
+### Google Calendar
+
+El evento se crea en el calendario de la persona que toca el botón, con su permiso.
+No hay claves secretas: se usa un **ID de cliente OAuth**, que es público.
+
+Configuración (una sola vez), en [Google Cloud Console](https://console.cloud.google.com/)
+con el **mismo proyecto de Firebase** seleccionado:
+
+1. **APIs y servicios → Biblioteca:** buscar *Google Calendar API* y **Habilitar**.
+2. **Pantalla de consentimiento de OAuth** (Google Auth Platform): tipo **Externo**, nombre *Al día*,
+   email de soporte. En **Público / Usuarios de prueba**, agregar las cuentas de Google que van a probar
+   (mientras la app esté "en prueba", solo esas cuentas pueden darle permiso).
+3. **Credenciales → Crear credenciales → ID de cliente de OAuth**, tipo **Aplicación web**.
+   En *Orígenes autorizados de JavaScript* agregar:
+   - `http://localhost:5173`
+   - `https://tp2-react-tarrago-sim.vercel.app`
+4. Copiar el ID de cliente (termina en `.apps.googleusercontent.com`) en `VITE_GOOGLE_CLIENT_ID`:
+   en el `.env` local y en Vercel → *Settings → Environment Variables*. Después, redeploy.
+
+Si `VITE_GOOGLE_CLIENT_ID` está vacío, los botones de Google Calendar no aparecen.
