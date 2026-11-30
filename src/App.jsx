@@ -16,6 +16,8 @@ import PanelDetalle from './components/PanelDetalle.jsx';
 import VistaHoy from './views/VistaHoy.jsx';
 import VistaEntregas from './views/VistaEntregas.jsx';
 import VistaRitmo from './views/VistaRitmo.jsx';
+import { leerFeriadosDeVariosAnios } from './services/feriados.js';
+import { guardarEnCalendar, quitarDeCalendar, tienePermiso, prepararGoogle } from './services/googleCalendar.js';
 import { crearDemo, crearInvitacionesDemo, entregaDePrueba } from './data/demo.js';
 
 // Selector de datos de prueba: solo aparece con `npm run dev` (no en Vercel),
@@ -29,6 +31,7 @@ export default function App() {
   const [invitaciones, setInvitaciones] = useState([]); // solicitudes para sumarme a entregas ajenas (v3.1)
   const [prefs, setPrefs] = useState(null); // { vistaPreferida, horasPorDia }
   const [usuario, setUsuario] = useState(null); // la persona conectada (null = nadie)
+  const [feriados, setFeriados] = useState({});  // { '2026-11-23': { nombre, tipo } } · API externa (v4)
   const uid = usuario?.uid;                      // su id: es el nombre de su carpeta en Firestore
 
   // ---------- interfaz ----------
@@ -106,6 +109,17 @@ export default function App() {
     return dejarDeEscuchar;
   }, []);
 
+  // ---------- feriados (API externa, v4) ----------
+  // Traemos este año y el que viene (en diciembre ya importa enero).
+  // Si la API no responde, la app funciona igual: simplemente no se marcan los feriados.
+  useEffect(() => {
+    const anio = new Date().getFullYear();
+    leerFeriadosDeVariosAnios([anio, anio + 1])
+      .then(setFeriados)
+      .catch(e => console.warn('No se pudieron leer los feriados', e));
+    prepararGoogle();
+  }, []);
+
   useEffect(() => {
     if (!aviso) return;
     const temporizador = setTimeout(() => setAviso(''), 2600);
@@ -168,11 +182,57 @@ export default function App() {
     setError('');
     try {
       if (!enPrueba) await borrarTarea(id);
+      // Si estaba en su Google Calendar y ya dio permiso en esta sesión, sacamos también el evento.
+      const evento = lista.find(t => t.id === id)?.eventosGoogle?.[uid];
+      if (!enPrueba && evento && tienePermiso()) quitarDeCalendar(evento).catch(() => {});
       setLista(prev => prev.filter(t => t.id !== id));
       setAbierta(null);
       setAviso('Entrega eliminada');
     } catch {
       setError('No se pudo eliminar la entrega.');
+    }
+  };
+
+  // ---------- Google Calendar (API externa, v4) ----------
+  // El evento va al calendario de QUIEN toca el botón. Como una entrega puede ser compartida,
+  // guardamos el id del evento de cada persona: eventosGoogle = { uid: idDelEvento }.
+  // Así, si la vuelve a tocar, se actualiza el mismo evento en vez de crear otro.
+  const textoErrorGoogle = e =>
+    /popup_closed|access_denied|cancel/i.test(e?.message || '')
+      ? 'No se conectó con Google: se cerró la ventana o no se dio permiso.'
+      : 'No se pudo guardar en Google Calendar. Probá de nuevo.';
+
+  const guardarUnaEnCalendar = async tarea => {
+    const id = await guardarEnCalendar(tarea, tarea.eventosGoogle?.[uid]);
+    if (id !== tarea.eventosGoogle?.[uid]) {
+      await actualizar(tarea.id, { eventosGoogle: { ...(tarea.eventosGoogle || {}), [uid]: id } });
+    }
+  };
+
+  const pasarACalendar = async tarea => {
+    if (enPrueba) { setError('En modo prueba no se conecta con Google: son entregas ficticias.'); return; }
+    if (!tarea.fechaEntrega) { setError('Ponele una fecha a la entrega para poder agendarla.'); return; }
+    setError('');
+    try {
+      await guardarUnaEnCalendar(tarea);
+      setAviso('Listo: la entrega está en tu Google Calendar');
+    } catch (e) {
+      setError(textoErrorGoogle(e));
+    }
+  };
+
+  // Todas las entregas activas con fecha, de una.
+  const pasarTodasACalendar = async () => {
+    if (enPrueba) { setError('En modo prueba no se conecta con Google: son entregas ficticias.'); return; }
+    const pendientes = lista.filter(t => t.estado !== 'terminada' && t.fechaEntrega);
+    if (!pendientes.length) { setAviso('No hay entregas activas con fecha para agendar'); return; }
+    setError('');
+    let hechas = 0;
+    try {
+      for (const t of pendientes) { await guardarUnaEnCalendar(t); hechas++; }
+      setAviso(`Listo: ${hechas} ${hechas === 1 ? 'entrega' : 'entregas'} en tu Google Calendar`);
+    } catch (e) {
+      setError(hechas ? `Se agendaron ${hechas} de ${pendientes.length}. ${textoErrorGoogle(e)}` : textoErrorGoogle(e));
     }
   };
 
@@ -340,7 +400,7 @@ export default function App() {
   };
 
   // Lo que comparten las tres secciones
-  const comunes = { tareas: lista, ritmo, hpd, onAbrir: setAbierta, onNueva: () => setCreando(true) };
+  const comunes = { tareas: lista, ritmo, hpd, feriados, onAbrir: setAbierta, onNueva: () => setCreando(true) };
 
   return (
     <div className={'app' + (colapsado ? ' colapsado' : '')}>
@@ -378,7 +438,7 @@ export default function App() {
         <Solicitudes invitaciones={solicitudes} uid={uidVista} onAceptar={aceptar} onRechazar={rechazar} />
 
         {seccion === 'hoy' && <VistaHoy {...comunes} nombre={nombre} onVerEntregas={verEntregas} onVerRitmo={() => irA('ritmo')} />}
-        {seccion === 'entregas' && <VistaEntregas {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} />}
+        {seccion === 'entregas' && <VistaEntregas {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
         {seccion === 'ritmo' && <VistaRitmo {...comunes} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} />}
       </main>
 
@@ -391,6 +451,8 @@ export default function App() {
           hpd={hpd}
           materias={materias}
           uid={uidVista}
+          feriados={feriados}
+          onPasarACalendar={() => pasarACalendar(tareaAbierta)}
           onInvitar={invitar}
           onCancelarInvitacion={cancelarSolicitud}
           onQuitarMiembro={quitarPersona}

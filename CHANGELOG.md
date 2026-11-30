@@ -2,6 +2,21 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v4 — APIs externas: feriados y Google Calendar
+
+- **Feriados de Argentina** (API de [ArgentinaDatos](https://argentinadatos.com), pública y sin clave):
+  - En el **Calendario** los días feriados se pintan de lila con su nombre, y abajo del mes se listan.
+  - En **Hoy**, la agenda de las próximas 2 semanas muestra los feriados junto a las entregas.
+  - En el **detalle** de una entrega se avisa si la fecha cae feriado o cuántos feriados hay hasta ese día.
+  - Si la API no responde, la app funciona igual, sin marcar feriados.
+- **Google Calendar** (API de Google, con permiso de la persona):
+  - Botón **Agregar a Google Calendar** en el detalle: crea un evento de todo el día en la fecha de entrega,
+    con la materia, las partes y avisos 2 días antes y el día anterior.
+  - Botón **Pasar a Google Calendar** en la vista Calendario: agenda todas las entregas activas de una.
+  - Si la entrega ya estaba agendada, se **actualiza** el mismo evento en vez de duplicarlo
+    (se guarda `eventosGoogle: { uid: idDelEvento }` en la entrega).
+  - Al eliminar una entrega, si ya diste permiso en esa sesión, también se borra el evento.
+
 ## v3.1 — Solicitudes, responsables e ícono de compartida
 
 - **Compartir con solicitud:** invitar a alguien ya no lo suma directo. Le llega una

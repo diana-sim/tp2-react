@@ -26,7 +26,7 @@ const DESCRIPCION = {
 };
 
 // Sección "Mis entregas": selector de vista + filtros compartidos.
-export default function VistaEntregas({ tareas, ritmo, hpd, vista, onCambiarVista, onAbrir, onMover, onNueva }) {
+export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onCambiarVista, onAbrir, onMover, onNueva, onPasarTodasACalendar }) {
   const [filtro, setFiltro] = useState('activas');
   const [busqueda, setBusqueda] = useState('');
 
@@ -95,7 +95,7 @@ export default function VistaEntregas({ tareas, ritmo, hpd, vista, onCambiarVist
       ) : vista === 'tablero' ? (
         <Tablero tareas={visibles} {...comunes} onMover={onMover} />
       ) : (
-        <Calendario tareas={visibles} {...comunes} />
+        <Calendario tareas={visibles} {...comunes} feriados={feriados} onPasarTodasACalendar={onPasarTodasACalendar} />
       )}
     </>
   );
