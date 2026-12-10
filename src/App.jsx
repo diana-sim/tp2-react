@@ -11,6 +11,8 @@ import Login from './components/Login.jsx';
 import { calcularRitmo, HORAS_POR_DIA_DEFECTO } from './lib/calculos.js';
 import Sidebar from './components/Sidebar.jsx';
 import FormNueva from './components/FormNueva.jsx';
+import MisMaterias from './components/MisMaterias.jsx';
+import { unirMaterias, mismaMateria } from './lib/materias.js';
 import Bienvenida from './components/Bienvenida.jsx';
 import PanelDetalle from './components/PanelDetalle.jsx';
 import VistaHoy from './views/VistaHoy.jsx';
@@ -44,6 +46,7 @@ export default function App() {
   const [creando, setCreando] = useState(false);
   const [bienvenida, setBienvenida] = useState(false);    // primera vez: presentar la app
   const [colapsado, setColapsado] = useState(false);      // menú lateral angosto (solo íconos)
+  const [editandoMaterias, setEditandoMaterias] = useState(false); // ventana "Mis materias" (v5)
 
   // ---------- modo dev: datos de prueba en memoria (NO se guardan en Firestore) ----------
   const [modo, setModo] = useState('real');               // 'real' | 'vacio' | 'demo'
@@ -135,7 +138,9 @@ export default function App() {
   const ritmo = useMemo(() => calcularRitmo(lista), [lista]);
   const tareaAbierta = lista.find(t => t.id === abierta);
   const activas = lista.filter(t => t.estado !== 'terminada').length;
-  const materias = [...new Set(lista.map(t => t.materia))]; // para sugerir al escribir
+  // Materias (v5): las guardadas en preferencias + las que ya aparecen en alguna entrega.
+  const misMaterias = prefs?.materias || [];
+  const materias = unirMaterias(misMaterias, lista.map(t => t.materia));
 
   // ---------- operaciones (siempre: primero Firestore, después la pantalla) ----------
   // personas = a quiénes invitar desde el formulario (ya verificadas: tienen cuenta).
@@ -153,6 +158,8 @@ export default function App() {
       : datos;
     try {
       const nueva = enPrueba ? entregaDePrueba(datos) : await crearTarea(uid, conInvitados, perfil);
+      // Si la materia es nueva, la sumamos a "Mis materias" para la próxima vez (en segundo plano).
+      if (!enPrueba && !misMaterias.some(m => mismaMateria(m, datos.materia))) guardarPreferencia({ materias: unirMaterias(misMaterias, [datos.materia]) });
       setLista(prev => [...prev, nueva]);
       setCreando(false);
       setAbierta(nueva.id);
@@ -423,6 +430,7 @@ export default function App() {
                    return salioBien;
                  },
                  modo: MOSTRAR_DEV ? modo : null, onCambiarModo: cambiarModo,
+                 onMisMaterias: () => setEditandoMaterias(true),
                }} />
 
       <main className="main">
@@ -462,7 +470,9 @@ export default function App() {
         />
       )}
 
-      {creando && <FormNueva materias={materias} ritmo={ritmo} miEmail={usuario.email} onCrear={crear} onCerrar={() => setCreando(false)} />}
+      {creando && <FormNueva materias={materias} ritmo={ritmo} miEmail={usuario.email} onCrear={crear} onCerrar={() => setCreando(false)}
+                             onEditarMaterias={() => { setCreando(false); setEditandoMaterias(true); }} />}
+      {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })} onCerrar={() => setEditandoMaterias(false)} />}
       {bienvenida && <Bienvenida onElegir={empezar} />}
       {aviso && <div className="toast">{aviso}</div>}
     </div>

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
 
 // Leemos las claves del archivo .env
 const firebaseConfig = {
@@ -11,8 +12,18 @@ const firebaseConfig = {
 }
 
 // Nos conectamos a nuestro proyecto de Firebase
-const app = initializeApp(firebaseConfig)
+export const app = initializeApp(firebaseConfig)
+
+// App Check (v5): prueba que los pedidos vienen de nuestra app y no de otra web.
+// Firebase AI Logic (la IA que lee el plan de estudios) lo exige.
+// En desarrollo usamos un "token de depuración": la consola del navegador lo muestra la
+// primera vez y hay que registrarlo en Firebase → App Check → Administrar tokens de depuración.
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY
+if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+if (RECAPTCHA_SITE_KEY) {
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true })
+}
 
 // Exportamos lo que vamos a usar en la app
 export const db = getFirestore(app) // la base de datos
-export const auth = getAuth(app)    // el login anónimo
+export const auth = getAuth(app)    // el login con email

@@ -9,7 +9,7 @@ const MODOS = [
 
 // Perfil abajo del menú lateral (como en Notion): avatar + nombre + email.
 // Al tocarlo se abre un menú con: editar nombre, datos de prueba (solo dev) y cerrar sesión.
-export default function Perfil({ nombre, email, onCambiarNombre, onSalir, modo, onCambiarModo }) {
+export default function Perfil({ nombre, email, onCambiarNombre, onSalir, modo, onCambiarModo, onMisMaterias }) {
   const [abierto, setAbierto] = useState(false);
   const [editando, setEditando] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState(nombre);
@@ -74,6 +74,8 @@ export default function Perfil({ nombre, email, onCambiarNombre, onSalir, modo, 
               {nombre ? 'Cambiar mi nombre' : 'Agregar mi nombre'}
             </button>
           )}
+
+          <button className="perfil-op" onClick={() => { setAbierto(false); onMisMaterias(); }}>Mis materias</button>
 
           {/* modo === null en producción: el selector de datos de prueba no se muestra */}
           {modo && (
