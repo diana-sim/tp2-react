@@ -2,12 +2,17 @@ import { useRef, useState } from 'react';
 import Modal from './Modal.jsx';
 import Mascota from './Mascota.jsx';
 import { unirMaterias, mismaMateria } from '../lib/materias.js';
+import { PALETA } from '../lib/colores.js';
+import { useDatosApp } from '../lib/contexto.js';
 import { extraerMaterias, iaConfigurada, ErrorMaterias, TIPOS_ACEPTADOS } from '../services/materiasIA.js';
 
 // "Mis materias" (v5): la lista que usa el formulario de nueva entrega.
 // Se cargan a mano o se importan con IA desde el plan de estudios (PDF o captura).
 // Cada cambio se guarda enseguida en las preferencias (onGuardar devuelve true si salió bien).
-export default function MisMaterias({ materias, onGuardar, onCerrar }) {
+// onColor(materia, clave) guarda el color elegido para una materia (v5.1).
+export default function MisMaterias({ materias, onGuardar, onColor, onCerrar }) {
+  const { colorMateria } = useDatosApp();
+  const [pintando, setPintando] = useState(null); // materia a la que le estás eligiendo color
   const [nueva, setNueva] = useState('');
   const [error, setError] = useState('');
   const [fase, setFase] = useState('lista');         // 'lista' | 'leyendo' | 'elegir'
@@ -115,19 +120,33 @@ export default function MisMaterias({ materias, onGuardar, onCerrar }) {
 
       {fase === 'lista' && (
         <>
-          <p className="aviso aviso-arriba">Estas materias aparecen al crear una entrega, así no las tenés que escribir cada vez.</p>
+          <p className="aviso aviso-arriba">Estas materias aparecen al crear una entrega, así no las tenés que escribir cada vez. Tocá el circulito para cambiarle el color.</p>
           {materias.length === 0
             ? <p className="aviso">Todavía no cargaste materias.</p>
             : (
               <div className="mat-chips">
                 {materias.map(m => (
-                  <span className="invitar-chip" key={m}>
+                  <span className={'invitar-chip mat-chip mat-' + colorMateria(m)} key={m}>
+                    <button type="button" className={'mat-punto' + (pintando === m ? ' on' : '')} aria-label={`Color de ${m}`} title="Cambiar color"
+                            onClick={() => setPintando(pintando === m ? null : m)}></button>
                     {m}
                     <button type="button" className="x" aria-label={`Sacar ${m}`} onClick={() => guardar(materias.filter(x => x !== m))}>×</button>
                   </span>
                 ))}
               </div>
             )}
+
+          {/* Paleta para la materia elegida */}
+          {pintando && materias.includes(pintando) && (
+            <div className="mat-paleta">
+              <span className="nota">Color de <b>{pintando}</b>:</span>
+              {PALETA.map(c => (
+                <button type="button" key={c.clave} className={'mat-color mat-' + c.clave + (colorMateria(pintando) === c.clave ? ' on' : '')}
+                        aria-label={c.nombre} title={c.nombre}
+                        onClick={async () => { await onColor(pintando, c.clave); setPintando(null); }}></button>
+              ))}
+            </div>
+          )}
 
           {/* Borrar todas: pide confirmación en dos pasos, sin ventana emergente */}
           {materias.length > 0 && (

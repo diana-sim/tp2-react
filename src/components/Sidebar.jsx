@@ -7,9 +7,11 @@ const SECCIONES = [
   { clave: 'hoy',      texto: 'Hoy' },
   { clave: 'entregas', icono: 'lista', texto: 'Mis entregas', contador: true },
   { clave: 'ritmo',    texto: 'Mi ritmo' },
+  { clave: 'companeros', icono: 'grupo', texto: 'Compañeros', contador: true }, // v5.1
 ];
 
-export default function Sidebar({ seccion, activas, onIrA, onNueva, perfil, colapsado, onAlternar }) {
+// contadores = { entregas: n, companeros: n } → el numerito al lado de cada sección
+export default function Sidebar({ seccion, contadores = {}, onIrA, onNueva, perfil, colapsado, onAlternar }) {
   return (
     <aside className="side">
       <div className="logo">
@@ -34,7 +36,7 @@ export default function Sidebar({ seccion, activas, onIrA, onNueva, perfil, cola
                 title={colapsado ? s.texto : undefined} aria-label={s.texto}>
           <Icono nombre={s.icono || s.clave} />
           <span className="side-txt">{s.texto}</span>
-          {s.contador && activas > 0 && <span className="cnt">{activas}</span>}
+          {s.contador && contadores[s.clave] > 0 && <span className="cnt">{contadores[s.clave]}</span>}
         </button>
       ))}
 

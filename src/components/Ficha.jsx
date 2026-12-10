@@ -4,6 +4,7 @@ import { fmtFecha } from '../lib/formato.js';
 import BarraProgreso from './BarraProgreso.jsx';
 import EtiquetaSituacion from './EtiquetaSituacion.jsx';
 import MarcaCompartida from './MarcaCompartida.jsx';
+import TagMateria from './TagMateria.jsx';
 
 // Una tarjeta del tablero. Tocarla abre el detalle; arrastrarla o usar las flechas la cambia de columna.
 export default function Ficha({ tarea, ritmo, hpd, fantasma, onArrastrar, onMover, onAbrir }) {
@@ -28,7 +29,7 @@ export default function Ficha({ tarea, ritmo, hpd, fantasma, onArrastrar, onMove
       onClick={() => onAbrir(tarea.id)}
     >
       <div className="ficha-top">
-        <span className="tag">{tarea.materia}</span>
+        <TagMateria materia={tarea.materia} />
         <span className="ficha-fecha">{fmtFecha(tarea.fechaEntrega)}</span>
       </div>
 

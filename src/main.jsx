@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// Tema guardado (v5.1): se aplica antes de dibujar para que no "parpadee" en claro.
+try { document.documentElement.dataset.tema = localStorage.getItem('aldia-tema') || 'sistema' } catch { document.documentElement.dataset.tema = 'sistema' }
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

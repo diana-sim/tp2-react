@@ -8,7 +8,7 @@ import { fmtFecha, fmtHoras, textoDias } from '../lib/formato.js';
 import Anillo from './Anillo.jsx';
 import Subtareas from './Subtareas.jsx';
 import Compartir from './Compartir.jsx';
-import { iniciales, nombreVisible } from '../lib/personas.js';
+import { nombreVisible } from '../lib/personas.js';
 import EtiquetaSituacion from './EtiquetaSituacion.jsx';
 import MarcaCompartida from './MarcaCompartida.jsx';
 import Mascota from './Mascota.jsx';
@@ -16,6 +16,8 @@ import LogoGoogle from './LogoGoogle.jsx';
 import { feriadosEntre } from '../services/feriados.js';
 import { calendarConfigurado } from '../services/googleCalendar.js';
 import { claveFecha } from '../lib/formato.js';
+import TagMateria from './TagMateria.jsx';
+import Avatar from './Avatar.jsx';
 
 const COLOR_ANILLO = { rojo: '#F2A8C4', ambar: '#F0B47E', oliva: '#A8C86E', gris: '#A8C86E', celeste: '#86C3D8' };
 
@@ -42,13 +44,11 @@ export default function PanelDetalle({
       <div className="panel-fondo" onClick={onCerrar}></div>
       <aside className="panel" role="dialog" aria-label={tarea.titulo}>
         <div className="panel-h">
-          <span className="tag">{tarea.materia}</span>
+          <TagMateria materia={tarea.materia} />
           {(tarea.miembros || []).length > 1 && (
             <span className="avatares" aria-label={`Compartida con ${tarea.miembros.length} personas`}>
               {tarea.miembros.map(m => (
-                <span className="avatar avatar-sm" key={m} title={nombreVisible(tarea.miembrosInfo?.[m])}>
-                  {iniciales(tarea.miembrosInfo?.[m])}
-                </span>
+                <Avatar key={m} uid={m} ficha={tarea.miembrosInfo?.[m]} clase="avatar-sm" titulo={nombreVisible(tarea.miembrosInfo?.[m])} />
               ))}
             </span>
           )}

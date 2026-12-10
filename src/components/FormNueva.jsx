@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sugerirReserva } from '../lib/calculos.js';
 import { buscarPorEmail } from '../services/usuarios.js';
+import { useDatosApp } from '../lib/contexto.js';
 import Modal from './Modal.jsx';
 import Icono from './Icono.jsx';
 
@@ -11,6 +12,7 @@ const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar, onEditarMaterias }) {
   const [campos, setCampos] = useState({ titulo: '', materia: '', fechaEntrega: '', horas: '' });
   const [emails, setEmails] = useState([]);   // a quién invitar (todavía sin verificar)
+  const { equipos } = useDatosApp();
   const [emailNuevo, setEmailNuevo] = useState('');
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -22,6 +24,16 @@ export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar,
 
   // Sumar un email a la lista de invitados (con Enter o con el botón).
   // Acá solo revisamos el formato; si existe la cuenta se chequea al crear.
+  // Invitar a un equipo entero (v5.1): suma los emails de sus integrantes.
+  const sumarEquipo = id => {
+    const eq = equipos.find(e => e.id === id);
+    if (!eq) return;
+    const yo = (miEmail || '').toLowerCase();
+    const nuevos = eq.personas.map(p => (p.email || '').toLowerCase()).filter(m => m && m !== yo && !emails.includes(m));
+    setEmails([...emails, ...nuevos]);
+    setError('');
+  };
+
   const sumarEmail = () => {
     const email = emailNuevo.trim().toLowerCase();
     if (!email) return;
@@ -116,8 +128,14 @@ export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar,
 
         {/* ---------- invitar desde el principio (opcional) ---------- */}
         <label className="lbl-c" htmlFor="f-invitar">Invitar a alguien <span className="nota">(opcional)</span></label>
+        {equipos.length > 0 && (
+          <select className="campo campo-equipo" value="" aria-label="Invitar a un equipo" onChange={e => sumarEquipo(e.target.value)}>
+            <option value="">Invitar a un equipo…</option>
+            {equipos.map(eq => <option key={eq.id} value={eq.id}>{eq.nombre} ({eq.personas.length})</option>)}
+          </select>
+        )}
         <div className="fila-horas">
-          <input id="f-invitar" className="campo crece" type="email" placeholder="email@de.tu.companero"
+          <input id="f-invitar" className="campo crece" type="email" placeholder="email@de.tu.companero" list="lista-companeros"
                  value={emailNuevo}
                  onChange={e => { setEmailNuevo(e.target.value); setError(''); }}
                  // Enter agrega el email a la lista en vez de enviar todo el formulario

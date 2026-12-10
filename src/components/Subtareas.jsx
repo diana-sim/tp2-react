@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ESTADOS_SUB } from '../data/estados.js';
-import { nombreVisible, iniciales, colorDe } from '../lib/personas.js';
+import { nombreVisible } from '../lib/personas.js';
+import Avatar from './Avatar.jsx';
 
 // Mini tablero de subtareas (partes de la entrega) dentro del detalle. Es opcional.
 // Recibe la lista y una función onCambiar(nuevaLista) que guarda en Firestore.
@@ -96,9 +97,7 @@ export default function Subtareas({ subtareas, onCambiar, miembros = [], miembro
                     // El clic no tiene que avanzar el estado de la parte, por eso lo frenamos acá.
                     <div className="mini-resp">
                     {s.asignadoA && miembros.includes(s.asignadoA) ? (
-                      <span className="avatar avatar-xs" style={{ background: colorDe(s.asignadoA) }} aria-hidden="true">
-                        {iniciales(miembrosInfo[s.asignadoA])}
-                      </span>
+                      <Avatar uid={s.asignadoA} ficha={miembrosInfo[s.asignadoA]} clase="avatar-xs" conColor />
                     ) : (
                       <span className="avatar avatar-xs avatar-vacio" aria-hidden="true">?</span>
                     )}

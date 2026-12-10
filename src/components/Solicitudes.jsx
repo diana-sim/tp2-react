@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { fmtFecha } from '../lib/formato.js';
 import Icono from './Icono.jsx';
+import TagMateria from './TagMateria.jsx';
 
 // Solicitudes para sumarse a entregas que te compartieron (v3.1).
 // Aparece arriba de todo, en cualquier sección, hasta que respondas.
@@ -30,7 +31,7 @@ export default function Solicitudes({ invitaciones, uid, onAceptar, onRechazar }
             <div className="solicitud-txt">
               <p><b>{quien}</b> te invitó a <b>{t.titulo}</b></p>
               <p className="solicitud-meta">
-                <span className="tag">{t.materia}</span>
+                <TagMateria materia={t.materia} />
                 <span>{t.fechaEntrega ? `entrega ${fmtFecha(t.fechaEntrega)}` : 'sin fecha'}</span>
                 <span>{t.miembros.length} {t.miembros.length === 1 ? 'persona' : 'personas'}</span>
               </p>

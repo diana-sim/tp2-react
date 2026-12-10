@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
+import { DatosApp } from './lib/contexto.js';
+import { colorDeMateria } from './lib/colores.js';
 import {
   leerTareas, crearTarea, actualizarTarea, borrarTarea, leerPreferencias, guardarPreferencias,
   quitarMiembro, migrarTareasViejas, actualizarFichaEnTareas,
   invitarPersona, cancelarInvitacion, leerInvitaciones, aceptarInvitacion, rechazarInvitacion,
 } from './services/tareas.js';
 import Solicitudes from './components/Solicitudes.jsx';
-import { registrarUsuario } from './services/usuarios.js';
+import { registrarUsuario, buscarPorEmail, guardarFoto, leerFichas } from './services/usuarios.js';
+import { leerContactos, enviarSolicitudContacto, aceptarContacto, borrarContacto } from './services/contactos.js';
+import VistaCompaneros from './views/VistaCompaneros.jsx';
 import { escucharSesion, salir } from './services/auth.js';
 import Login from './components/Login.jsx';
 import { calcularRitmo, HORAS_POR_DIA_DEFECTO } from './lib/calculos.js';
 import Sidebar from './components/Sidebar.jsx';
 import FormNueva from './components/FormNueva.jsx';
 import MisMaterias from './components/MisMaterias.jsx';
-import { unirMaterias, mismaMateria } from './lib/materias.js';
+import { unirMaterias, mismaMateria, claveMateria } from './lib/materias.js';
 import Bienvenida from './components/Bienvenida.jsx';
 import PanelDetalle from './components/PanelDetalle.jsx';
 import VistaHoy from './views/VistaHoy.jsx';
@@ -20,7 +24,7 @@ import VistaEntregas from './views/VistaEntregas.jsx';
 import VistaRitmo from './views/VistaRitmo.jsx';
 import { leerFeriadosDeVariosAnios } from './services/feriados.js';
 import { guardarEnCalendar, quitarDeCalendar, tienePermiso, prepararGoogle } from './services/googleCalendar.js';
-import { crearDemo, crearInvitacionesDemo, entregaDePrueba } from './data/demo.js';
+import { crearDemo, crearInvitacionesDemo, crearContactosDemo, entregaDePrueba } from './data/demo.js';
 
 // Selector de datos de prueba: solo aparece con `npm run dev` (no en Vercel),
 // salvo que se active la variable VITE_MODO_DEV=true.
@@ -52,6 +56,14 @@ export default function App() {
   const [modo, setModo] = useState('real');               // 'real' | 'vacio' | 'demo'
   const [tareasDemo, setTareasDemo] = useState([]);
   const [invitacionesDemo, setInvitacionesDemo] = useState([]);
+  const [contactosDemo, setContactosDemo] = useState([]);
+  const [equiposDemo, setEquiposDemo] = useState([]);   // en modo prueba los equipos no se guardan
+
+  // ---------- v5.1: compañeros, fotos y tema ----------
+  const [contactos, setContactos] = useState([]);   // relaciones con compañeros (pendientes y aceptadas)
+  const [fichas, setFichas] = useState({});         // { uid: { email, nombre, foto } } para mostrar fotos
+  // Tema: se lee del navegador al arrancar (así el login ya sale en oscuro) y después de las preferencias.
+  const [tema, setTema] = useState(() => { try { return localStorage.getItem('aldia-tema') || 'sistema'; } catch { return 'sistema'; } });
   const enPrueba = modo !== 'real';
   const lista = enPrueba ? tareasDemo : tareas;            // las entregas que se muestran
   const setLista = enPrueba ? setTareasDemo : setTareas;   // y cómo se modifican
@@ -65,6 +77,7 @@ export default function App() {
         if (!u) {
           // Nadie conectado (o acaba de salir): vaciamos todo y se muestra el Login.
           setTareas([]); setInvitaciones([]); setPrefs(null); setAbierta(null); setModo('real');
+          setContactos([]); setFichas({});
           setCargando(false);
           return;
         }
@@ -98,6 +111,13 @@ export default function App() {
           } catch (e) {
             console.warn('No se pudieron leer las solicitudes. ¿Publicaste las reglas de la v3.1?', e);
           }
+          // Compañeros (v5.1). Igual que las solicitudes: si las reglas nuevas no están publicadas, la app sigue.
+          try {
+            setContactos(await leerContactos(id));
+          } catch (e) {
+            console.warn('No se pudieron leer los compañeros. ¿Publicaste las reglas de la v5.1?', e);
+          }
+          if (preferencias?.tema) setTema(preferencias.tema);
           setPrefs({ ...preferencias, migradoV3: true });
           setColapsado(!!preferencias?.menuColapsado);
           if (preferencias?.vistaPreferida) setVista(preferencias.vistaPreferida);
@@ -123,6 +143,12 @@ export default function App() {
     prepararGoogle();
   }, []);
 
+  // Tema (v5.1): lo aplicamos en <html data-tema="…"> y el CSS hace el resto.
+  useEffect(() => {
+    document.documentElement.dataset.tema = tema;
+    try { localStorage.setItem('aldia-tema', tema); } catch { /* sin almacenamiento: no pasa nada */ }
+  }, [tema]);
+
   useEffect(() => {
     if (!aviso) return;
     const temporizador = setTimeout(() => setAviso(''), 2600);
@@ -135,9 +161,35 @@ export default function App() {
   const perfil = { email: usuario?.email || '', nombre };    // cómo me ven los demás en una entrega compartida
   // En modo prueba las entregas son ficticias y su "dueño" es el usuario demo.
   const uidVista = enPrueba ? 'demo' : uid;
+  const contactosVista = enPrueba ? contactosDemo : contactos;
+  const setContactosVista = enPrueba ? setContactosDemo : setContactos;
+  const companeros = contactosVista.filter(c => c.estado === 'aceptada').map(c => c.info?.[c.miembros.find(m => m !== uidVista)] || {});
+  const pendientesRecibidas = contactosVista.filter(c => c.estado === 'pendiente' && c.para === uidVista).length;
   const ritmo = useMemo(() => calcularRitmo(lista), [lista]);
   const tareaAbierta = lista.find(t => t.id === abierta);
   const activas = lista.filter(t => t.estado !== 'terminada').length;
+
+  // Fotos (v5.1): traemos la ficha de cada persona que aparece en pantalla (yo, miembros de mis
+  // entregas, compañeros) una sola vez. En modo prueba las personas son ficticias: solo yo.
+  const uidsConFoto = enPrueba ? [uid] : [...new Set([uid, ...lista.flatMap(t => t.miembros || []), ...contactos.flatMap(c => c.miembros)])].filter(Boolean);
+  const claveUids = uidsConFoto.sort().join(',');
+  useEffect(() => {
+    const faltan = claveUids.split(',').filter(u => u && !(u in fichas));
+    if (!faltan.length) return;
+    leerFichas(faltan).then(f => setFichas(prev => ({ ...prev, ...f }))).catch(() => {});
+  }, [claveUids]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fotoDe = u => fichas[u === 'demo' ? uid : u]?.foto || null;
+  const colorMateria = m => colorDeMateria(m, prefs?.coloresMaterias || {});
+
+  // Equipos (v5.1): se guardan como { id, nombre, miembros: [uid] } y se muestran con los datos de cada
+  // compañero. Si alguien deja de ser compañero, desaparece del equipo.
+  const fichasCompaneros = Object.fromEntries(contactosVista.filter(c => c.estado === 'aceptada').map(c => {
+    const otro = c.miembros.find(m => m !== uidVista);
+    return [otro, { uid: otro, ...(c.info?.[otro] || {}) }];
+  }));
+  const equipos = (enPrueba ? equiposDemo : prefs?.equipos || [])
+    .map(e => ({ id: e.id, nombre: e.nombre, personas: e.miembros.map(u => fichasCompaneros[u]).filter(Boolean) }))
+    .filter(e => e.personas.length);
   // Materias (v5): las guardadas en preferencias + las que ya aparecen en alguna entrega.
   const misMaterias = prefs?.materias || [];
   const materias = unirMaterias(misMaterias, lista.map(t => t.materia));
@@ -396,8 +448,69 @@ export default function App() {
     setAbierta(null);
     setTareasDemo(m === 'demo' ? crearDemo() : []);
     setInvitacionesDemo(m === 'demo' ? crearInvitacionesDemo() : []);
+    setContactosDemo(m === 'demo' ? crearContactosDemo() : []);
+    setEquiposDemo([]);
   };
   const verEntregas = v => { if (v) cambiarVista(v); irA('entregas'); };
+
+  // ---------- tema, foto y colores (v5.1) ----------
+  const cambiarTema = t => { setTema(t); guardarPreferencia({ tema: t }); };
+
+  const cambiarFoto = async foto => {
+    try {
+      await guardarFoto(uid, foto);
+      setFichas(prev => ({ ...prev, [uid]: { ...prev[uid], foto: foto || undefined } }));
+      setAviso(foto ? 'Foto actualizada' : 'Foto quitada');
+      return true;
+    } catch {
+      setError('No se pudo guardar la foto. ¿Publicaste las reglas de la v5.1?');
+      return false;
+    }
+  };
+
+  const guardarEquipos = async lista => {
+    if (enPrueba) { setEquiposDemo(lista); return true; }
+    return guardarPreferencia({ equipos: lista });
+  };
+
+  const cambiarColorMateria = (materia, color) =>
+    guardarPreferencia({ coloresMaterias: { ...(prefs?.coloresMaterias || {}), [claveMateria(materia)]: color } });
+
+  // ---------- compañeros (v5.1) ----------
+  // enviarContacto devuelve un texto de error para mostrar, o null si salió bien.
+  const enviarContacto = async email => {
+    if (enPrueba) return 'En modo prueba no se envían solicitudes: son personas ficticias.';
+    try {
+      const persona = await buscarPorEmail(email);
+      if (!persona) return 'No hay ninguna cuenta con ese email. Pedile que se registre en Al día.';
+      const c = await enviarSolicitudContacto(uid, { email: usuario.email, nombre }, persona);
+      setContactos(prev => [...prev.filter(x => x.id !== c.id), c]);
+      setAviso(c.estado === 'aceptada' ? '¡Ya son compañeros!' : 'Solicitud enviada');
+      return null;
+    } catch {
+      return 'No se pudo enviar la solicitud. Probá de nuevo.';
+    }
+  };
+
+  const aceptarCompanero = async c => {
+    try {
+      if (!enPrueba) await aceptarContacto(c.id);
+      setContactosVista(prev => prev.map(x => (x.id === c.id ? { ...x, estado: 'aceptada' } : x)));
+      setAviso('¡Ya son compañeros!');
+    } catch {
+      setError('No se pudo aceptar la solicitud.');
+    }
+  };
+
+  const borrarCompanero = async (c, motivo) => {
+    try {
+      if (!enPrueba) await borrarContacto(c.id);
+      setContactosVista(prev => prev.filter(x => x.id !== c.id));
+      setAviso({ rechazar: 'Solicitud rechazada', cancelar: 'Solicitud cancelada', eliminar: 'Compañero eliminado' }[motivo]);
+    } catch {
+      setError('No se pudo completar la acción.');
+    }
+  };
 
   if (cargando) return <p className="cargando">Cargando…</p>;
   if (!usuario) return <Login />; // sin sesión: solo se ve el login
@@ -410,11 +523,13 @@ export default function App() {
   const comunes = { tareas: lista, ritmo, hpd, feriados, onAbrir: setAbierta, onNueva: () => setCreando(true) };
 
   return (
+    <DatosApp.Provider value={{ colorMateria, fotoDe, equipos }}>
     <div className={'app' + (colapsado ? ' colapsado' : '')}>
-      <Sidebar seccion={seccion} activas={activas} onIrA={irA} onNueva={() => setCreando(true)}
+      <Sidebar seccion={seccion} contadores={{ entregas: activas, companeros: pendientesRecibidas }} onIrA={irA} onNueva={() => setCreando(true)}
                colapsado={colapsado} onAlternar={alternarMenu}
                perfil={{
-                 nombre, email: usuario.email, onSalir: cerrarSesion,
+                 uid, nombre, email: usuario.email, onSalir: cerrarSesion,
+                 tema, onCambiarTema: cambiarTema, tieneFoto: Boolean(fichas[uid]?.foto), onCambiarFoto: cambiarFoto,
                  onCambiarNombre: async n => {
                    const salioBien = await guardarPreferencia({ nombre: n });
                    // Que el nombre nuevo se vea también en las entregas que comparte.
@@ -448,6 +563,9 @@ export default function App() {
         {seccion === 'hoy' && <VistaHoy {...comunes} nombre={nombre} onVerEntregas={verEntregas} onVerRitmo={() => irA('ritmo')} />}
         {seccion === 'entregas' && <VistaEntregas {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
         {seccion === 'ritmo' && <VistaRitmo {...comunes} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} />}
+        {seccion === 'companeros' && <VistaCompaneros uid={uidVista} miEmail={usuario.email} contactos={contactosVista} tareas={lista}
+                                                      onEnviar={enviarContacto} onAceptar={aceptarCompanero} onBorrar={borrarCompanero}
+                                                      onGuardarEquipos={guardarEquipos} />}
       </main>
 
       {/* El detalle se abre como panel lateral ENCIMA de la sección, sin perderla de vista */}
@@ -472,9 +590,12 @@ export default function App() {
 
       {creando && <FormNueva materias={materias} ritmo={ritmo} miEmail={usuario.email} onCrear={crear} onCerrar={() => setCreando(false)}
                              onEditarMaterias={() => { setCreando(false); setEditandoMaterias(true); }} />}
-      {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })} onCerrar={() => setEditandoMaterias(false)} />}
+      {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })} onColor={cambiarColorMateria} onCerrar={() => setEditandoMaterias(false)} />}
+      {/* Sugerencias de email al invitar: tus compañeros (v5.1) */}
+      <datalist id="lista-companeros">{companeros.map(f => <option key={f.email} value={f.email}>{f.nombre}</option>)}</datalist>
       {bienvenida && <Bienvenida onElegir={empezar} />}
       {aviso && <div className="toast">{aviso}</div>}
     </div>
+    </DatosApp.Provider>
   );
 }
