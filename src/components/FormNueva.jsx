@@ -8,7 +8,7 @@ const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 // Crear una entrega. Lo único obligatorio es título, materia y fecha.
 // Extras opcionales: tiempo estimado e invitar gente desde el principio (v3.1).
-export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar }) {
+export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar, onEditarMaterias }) {
   const [campos, setCampos] = useState({ titulo: '', materia: '', fechaEntrega: '', horas: '' });
   const [emails, setEmails] = useState([]);   // a quién invitar (todavía sin verificar)
   const [emailNuevo, setEmailNuevo] = useState('');
@@ -82,14 +82,14 @@ export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar 
         {error && <p className="error">{error}</p>}
 
         <label className="lbl-c" htmlFor="f-titulo">Título</label>
-        <input id="f-titulo" className="campo" placeholder="TP2 — App React + Firebase" autoFocus
+        <input id="f-titulo" className="campo" placeholder="Nombre de la entrega" autoFocus
                value={campos.titulo} onChange={e => cambiar('titulo', e.target.value)} />
 
         <div className="grid2">
           <div>
             <label className="lbl-c" htmlFor="f-materia">Materia</label>
             {/* list + datalist: sugiere las materias que ya usaste */}
-            <input id="f-materia" className="campo" placeholder="Frontend II" list="lista-materias"
+            <input id="f-materia" className="campo" placeholder="Materia" list="lista-materias"
                    value={campos.materia} onChange={e => cambiar('materia', e.target.value)} />
             <datalist id="lista-materias">{materias.map(m => <option key={m} value={m} />)}</datalist>
           </div>
@@ -99,6 +99,12 @@ export default function FormNueva({ materias, ritmo, miEmail, onCrear, onCerrar 
                    value={campos.fechaEntrega} onChange={e => cambiar('fechaEntrega', e.target.value)} />
           </div>
         </div>
+        <p className="aviso">
+          {materias.length ? 'Elegí una de tu lista o escribí una nueva. ' : 'Todavía no tenés materias guardadas. '}
+          <button type="button" className="link-btn link-inline" onClick={onEditarMaterias}>
+            {materias.length ? 'Editar mis materias' : 'Cargalas o importalas con IA'}
+          </button>
+        </p>
 
         <label className="lbl-c" htmlFor="f-horas">Tiempo estimado <span className="nota">(opcional)</span></label>
         <div className="fila-horas">

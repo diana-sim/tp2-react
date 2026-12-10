@@ -669,3 +669,21 @@ textarea.campo { resize: vertical; line-height: 1.5; }
   .cal-feriado { display: none; }
   .cal-nav { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+/* ---------- v5: Mis materias e importación con IA ---------- */
+.mat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mat-agregar { margin-top: 12px; }
+.ia-caja { margin-top: 18px; padding: 14px; border-radius: 12px; background: var(--lila-bg); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ia-caja .aviso { margin-top: 2px; }
+.ia-leyendo { padding: 12px 0; }
+.ia-res { font-size: 14px; margin-bottom: 4px; }
+.ia-acciones { display: flex; gap: 12px; margin-bottom: 8px; }
+.ia-lista { max-height: 46vh; overflow-y: auto; border: 1px solid var(--linea); border-radius: 10px; padding: 6px 10px; }
+.ia-grupo { font-size: 12px; font-weight: 600; color: var(--tinta-2); margin: 10px 0 4px; }
+.ia-item { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--linea); cursor: pointer; }
+.ia-item:last-child { border-bottom: 0; }
+.ia-item .nota { margin-left: auto; }
+.ia-item.ya { color: var(--tinta-3); cursor: default; }
+.mat-borrar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
+.mat-borrar span { flex: 1 1 200px; }
+.mat-borrar-link { margin-top: 8px; font-size: 12.5px; color: var(--tinta-3); }

@@ -61,6 +61,8 @@ y la acompañan en cualquier compu o celular.
   `arrayUnion`, `arrayRemove`, `writeBatch`)
 - `src/services/feriados.js`: lee los feriados de un año (`fetch` a la API de ArgentinaDatos)
 - `src/services/googleCalendar.js`: pide permiso con Google y crea o actualiza el evento de la entrega
+- `src/services/materiasIA.js`: lee el plan de estudios con Gemini (Firebase AI Logic) y devuelve las materias
+- `src/lib/materias.js`: unir, comparar y sugerir materias (sin repetidas, ignora tildes y mayúsculas)
 - `src/services/usuarios.js`: directorio de personas, para poder invitar por email
 - `src/components/Compartir.jsx`: invitar personas (solicitud), cancelar invitaciones y quitar miembros
 - `src/components/Solicitudes.jsx`: aviso para aceptar o rechazar solicitudes recibidas
@@ -94,7 +96,7 @@ usuarios/{uid}
 { email, nombre }                            // directorio: sirve para invitar por email
 
 usuarios/{uid}/config/preferencias
-{ vistaPreferida, horasPorDia, nombre, menuColapsado, migradoV3 }
+{ vistaPreferida, horasPorDia, nombre, menuColapsado, migradoV3, materias }
 ```
 
 ### Por qué las entregas no están dentro de cada usuario
@@ -158,3 +160,25 @@ con el **mismo proyecto de Firebase** seleccionado:
    en el `.env` local y en Vercel → *Settings → Environment Variables*. Después, redeploy.
 
 Si `VITE_GOOGLE_CLIENT_ID` está vacío, los botones de Google Calendar no aparecen.
+
+## Importar materias con IA (v5)
+
+Desde el perfil → *Mis materias* → *Subir PDF o captura*. La app manda el archivo a Gemini
+a través de **Firebase AI Logic** y recibe un JSON con las materias (salida estructurada con esquema).
+No hay ninguna clave de IA en el código: Firebase hace de intermediario. Para que solo esta app
+pueda usarlo, Firebase AI Logic exige **App Check**.
+
+Configuración (una sola vez):
+
+1. **Firebase Console → AI Services → AI Logic → Get started** y elegir **Gemini Developer API**.
+2. **Clave de reCAPTCHA v3:** en <https://www.google.com/recaptcha/admin> crear un sitio tipo
+   *reCAPTCHA v3* con los dominios `tp2-react-tarrago-sim.vercel.app` y `localhost`.
+   Da dos claves: la de **sitio** (pública) y la **secreta**.
+3. **Firebase Console → App Check → Apps:** registrar la app web con el proveedor **reCAPTCHA**
+   y pegar la clave **secreta**.
+4. La clave de **sitio** va en `VITE_RECAPTCHA_SITE_KEY`: en el `.env` y en Vercel. Después, redeploy.
+5. **En local** (`npm run dev`): la primera vez, la consola del navegador muestra un *App Check debug token*.
+   Registrarlo en **App Check → Apps → ⋮ → Administrar tokens de depuración**.
+
+Si `VITE_RECAPTCHA_SITE_KEY` está vacío, el botón de importar aparece desactivado; cargar materias a mano funciona igual.
+El modelo se puede cambiar con `VITE_GEMINI_MODEL` (por defecto `gemini-4-hydrogen`).

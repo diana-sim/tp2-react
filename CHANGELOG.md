@@ -2,6 +2,19 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v5 — Mis materias e importación con IA
+
+- **Mis materias:** lista propia de materias, guardada en las preferencias (`materias: []`).
+  Se edita desde el perfil → *Mis materias*. Al crear una entrega con una materia nueva, se suma sola.
+- **Elegir en vez de escribir:** en *Nueva entrega*, el campo *Materia* sugiere tus materias
+  mientras escribís, y tiene un acceso a *Editar mis materias*.
+- **Importar con IA:** subís el plan de estudios (PDF) o una captura, Gemini arma la lista
+  (agrupada por año si figura) y vos tildás cuáles agregar. Las que ya tenés aparecen marcadas.
+  - Firebase AI Logic con el proveedor Gemini Developer API: la clave de Gemini no está en la app.
+  - Salida estructurada (JSON con esquema): `{ materias: [{ nombre, anio?, cuatrimestre? }] }`.
+  - App Check con reCAPTCHA v3 para que solo nuestra app pueda usar ese acceso.
+  - La librería de IA se carga recién al usarla (import dinámico).
+
 ## v4 — APIs externas: feriados y Google Calendar
 
 - **Feriados de Argentina** (API de [ArgentinaDatos](https://argentinadatos.com), pública y sin clave):
