@@ -15,6 +15,8 @@ Registro de los cambios de cada versión publicada de **Al día**.
   cuántas encontró. En el Calendario aparecen botones con los meses donde hay resultados, para saltar
   ahí.
 - El botón *Nueva entrega* se ve igual en todas las pantallas.
+- **Calendario con semanas completas:** se ven también los días del mes anterior y del siguiente
+  que completan la primera y la última semana, más clarito (con sus entregas y feriados).
 - **Métodos de array:** toda la lógica está en `src/lib/buscar.js`, en funciones puras comentadas
   que usan `filter`, `map`, `sort`, `slice`, `find`, `some`, `every`, `includes`, `reduce`,
   `forEach` e `indexOf`.

@@ -43,18 +43,17 @@ export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir,
   const mesesConResultados = Object.keys(porMes).sort();
   const nombreMes = clave => { const t = new Date(clave + '-15T12:00').toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
 
-  // Armamos las celdas: huecos al principio (para que el día 1 caiga en su día de la semana) + los días del mes.
+  // Armamos las celdas con semanas completas (v7): arrancamos el lunes anterior al día 1 y terminamos
+  // el domingo posterior al último día. Los días que no son de este mes se ven más clarito.
   const huecos = (mes.getDay() + 6) % 7; // getDay: 0 = domingo. Lo pasamos a 0 = lunes.
   const diasDelMes = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
-  const celdas = [
-    ...Array(huecos).fill(null),
-    ...Array.from({ length: diasDelMes }, (_, i) => new Date(mes.getFullYear(), mes.getMonth(), i + 1)),
-  ];
-  while (celdas.length % 7) celdas.push(null);
+  const totalCeldas = Math.ceil((huecos + diasDelMes) / 7) * 7;
+  const celdas = Array.from({ length: totalCeldas }, (_, i) => new Date(mes.getFullYear(), mes.getMonth(), i - huecos + 1));
+  const esDelMes = d => d.getMonth() === mes.getMonth();
 
   const hoy = claveFecha(new Date());
   const props = { ritmo, hpd, onAbrir }; // lo que necesita cada Chip
-  const delMes = celdas.filter(Boolean).flatMap(d => porFecha[claveFecha(d)] || []);
+  const delMes = celdas.filter(esDelMes).flatMap(d => porFecha[claveFecha(d)] || []);
   const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
   const feriadosDelMes = feriadosEntre(feriados, claveFecha(mes), claveFecha(ultimoDia));
 
@@ -90,12 +89,11 @@ export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir,
       <div className="cal-grid">
         {DIAS.map(d => <div key={d} className="cal-dia-n">{d}</div>)}
         {celdas.map((d, i) => {
-          if (!d) return <div key={i} className="cal-celda vacia"></div>;
           const clave = claveFecha(d);
           const deEseDia = porFecha[clave] || [];
           const feriado = feriados[clave];
           return (
-            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '') + (feriado ? ' feriado' : '')}>
+            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '') + (feriado ? ' feriado' : '') + (esDelMes(d) ? '' : ' fuera')}>
               <span className="cal-num">
                 {d.getDate()}
                 {feriado && <span className="cal-feriado" title={feriado.nombre}>{feriado.nombre}</span>}

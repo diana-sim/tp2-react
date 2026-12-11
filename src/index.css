@@ -1271,3 +1271,7 @@ kbd { font: 600 11px/1 var(--titulos); padding: 3px 6px; border-radius: 6px; bac
 .busqueda-info { font-size: 13.5px; color: var(--tinta-2); margin: -4px 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .cal-saltos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--tinta-2); }
 .cal-saltos .btn.on { background: var(--rosa-f); color: var(--rosa-t); border-color: transparent; }
+
+/* ---------- v7: calendario con semanas completas; los días de otro mes, más clarito ---------- */
+.cal-celda.fuera { opacity: .45; background: transparent; }
+.cal-celda.fuera.hoy { opacity: 1; }
