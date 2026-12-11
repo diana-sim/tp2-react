@@ -5,8 +5,8 @@ import LogoGoogle from './LogoGoogle.jsx';
 import Mascota from './Mascota.jsx';
 
 // Pantalla de login y signup: es UN solo formulario que cambia de modo.
-// v6: rediseño en dos mitades. A la izquierda se cuenta qué es Al día (con una muestra
-// de cómo se ven las entregas); a la derecha, el formulario con entrar con Google.
+// v6: rediseño sobre un fondo animado que ocupa toda la pantalla. A la izquierda se cuenta qué
+// es Al día (con una muestra de cómo se ven las entregas); a la derecha, el formulario.
 // No hace falta avisarle a App cuando sale bien: Firebase detecta la sesión
 // nueva (escucharSesion) y App muestra la app sola.
 export default function Login() {
@@ -69,10 +69,11 @@ export default function Login() {
 
   return (
     <div className="login login-split">
+      {/* Fondo de toda la pantalla: círculos de color desenfocados que se mueven despacio */}
+      <div className="login-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
       {/* Izquierda: qué es Al día. En el celular queda arriba y más corta. */}
       <aside className="login-intro">
-        {/* Fondo: círculos de color desenfocados que se mueven despacio */}
-        <div className="login-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div className="login-marca"><span className="login-logo-chico"><Icono nombre="check" tamano={18} /></span>Al día</div>
         <h2>Organizá la facu y llegá a todas tus entregas.</h2>
         <p className="login-bajada">Cargás tus entregas, le contás cuánto tiempo tenés por día y te avisa cuáles están en riesgo antes de que sea tarde.</p>

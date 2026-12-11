@@ -1131,17 +1131,20 @@ button:focus:not(:focus-visible) { outline: none; }
 }
 
 /* ---------- v6: fondo del login con círculos desenfocados y animados ---------- */
-.login-intro { position: relative; overflow: hidden; isolation: isolate; }
-.login-intro > :not(.login-fondo) { position: relative; z-index: 1; }
-.login-fondo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.login-split { position: relative; overflow: hidden; isolation: isolate; background: var(--rosa-f); }
+.login-split > :not(.login-fondo) { position: relative; z-index: 1; }
+.login-split .login-intro, .login-split .login-lado { background: transparent; }
+.login-split .login-caja { border-color: transparent; box-shadow: 0 30px 80px rgba(60, 20, 50, .18); }
+.login-fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .login-fondo i { position: absolute; display: block; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
-.login-fondo i:nth-child(1) { width: 55%; aspect-ratio: 1; left: -12%; top: -14%; background: var(--rosa); animation: flotar1 18s ease-in-out infinite alternate; }
-.login-fondo i:nth-child(2) { width: 48%; aspect-ratio: 1; right: -10%; top: 8%; background: var(--lila); animation: flotar2 22s ease-in-out infinite alternate; }
-.login-fondo i:nth-child(3) { width: 50%; aspect-ratio: 1; left: 18%; bottom: -18%; background: var(--durazno); animation: flotar3 20s ease-in-out infinite alternate; }
-.login-fondo i:nth-child(4) { width: 36%; aspect-ratio: 1; right: 4%; bottom: 6%; background: var(--celeste); opacity: .6; animation: flotar1 26s ease-in-out infinite alternate-reverse; }
+.login-fondo i:nth-child(1) { width: 38%; aspect-ratio: 1; left: -12%; top: -14%; background: var(--rosa); animation: flotar1 18s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(2) { width: 34%; aspect-ratio: 1; left: 34%; top: 12%; background: var(--lila); animation: flotar2 22s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(3) { width: 36%; aspect-ratio: 1; left: 6%; bottom: -20%; background: var(--durazno); animation: flotar3 20s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(4) { width: 40%; aspect-ratio: 1; right: -8%; top: 30%; background: var(--celeste); opacity: .7; animation: flotar1 26s ease-in-out infinite alternate-reverse; }
 @keyframes flotar1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18%, 14%) scale(1.15); } }
 @keyframes flotar2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-20%, 18%) scale(.95); } }
 @keyframes flotar3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(14%, -16%) scale(1.2); } }
 :root[data-tema="oscuro"] .login-fondo i { opacity: .45; }
 @media (prefers-color-scheme: dark) { :root[data-tema="sistema"] .login-fondo i { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .login-fondo i { animation: none; } }
+@media (max-width: 860px) { .login-fondo i { width: 80% !important; } }
