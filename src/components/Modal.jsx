@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-// Ventana centrada con fondo oscuro. La usan "Nueva entrega" y "Bienvenida".
+// Ventana centrada con fondo oscuro. La usan "Nueva entrega" y "Mis materias".
 // children = lo que pongas entre <Modal> y </Modal>.
 export default function Modal({ titulo, onCerrar, children }) {
   // Cerrar con la tecla Escape (si se puede cerrar)

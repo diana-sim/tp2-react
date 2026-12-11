@@ -228,3 +228,6 @@ contactos/{uidA_uidB}                      // id con los dos uid ordenados: uno 
 | `forEach` | juntar los grupos en una sola lista para moverse con las flechas |
 | `indexOf` | saber dónde aparece lo buscado para resaltarlo |
 
+### v7: onboarding
+La primera vez que entrás, `Onboarding.jsx` te guía en 7 pasos (nombre, carrera, materias, horas, vista y un mini tutorial). Usa un solo estado `paso` y un array `PASOS`; cada paso se muestra con `&&` según `PASOS[paso]`. Las animaciones son `@keyframes` en `index.css` (sección "v7 · Onboarding").
+

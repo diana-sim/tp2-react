@@ -4,6 +4,12 @@ Registro de los cambios de cada versión publicada de **Al día**.
 
 ## v7 — Buscador
 
+### Onboarding por pasos
+- La bienvenida ahora es un paso a paso (`Onboarding.jsx`, reemplaza a `Bienvenida.jsx`): hola con Posti → nombre → carrera y universidad → materias (a mano o con IA desde el plan de estudios) → horas por día → vista favorita → cómo se usa.
+- Animaciones en CSS puro (`@keyframes`): una entrega que viaja por el tablero, mini previews de cada vista, un semáforo que cambia según tus horas y tres mini tutoriales. Respetan `prefers-reduced-motion`.
+- Todo se guarda junto al final; "Saltar" deja los valores por defecto.
+- Ajustes → Estudio: nuevo campo **Carrera**. Ajustes → Ayuda: **Ver la bienvenida de nuevo**.
+
 - **Buscador de entregas, materias y compañeros:** botón *Buscar* arriba en la barra lateral, o
   Cmd + K (Ctrl + K en Windows) desde cualquier pantalla. Muestra los resultados agrupados, resalta
   lo que coincide, no importan las mayúsculas ni las tildes ("diseno" encuentra "Diseño") y se puede

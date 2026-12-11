@@ -22,7 +22,7 @@ const MODOS = [
 // Lo de "Mi cuenta" (foto, nombre, email, contraseña) está en el pop-up que abre tu perfil.
 export default function VistaAjustes({
   uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre, tema, onCambiarTema,
-  hpd, onCambiarHoras, onMisMaterias, onCargarPlan, onAyuda, modo, onCambiarModo, onReseteada, conGoogle,
+  hpd, onCambiarHoras, onMisMaterias, onCargarPlan, onAyuda, onVerBienvenida, carrera, onCambiarCarrera, modo, onCambiarModo, onReseteada, conGoogle,
 }) {
   const plan = useRef(null); // selector de archivo para "Cargar plan de estudios"
 
@@ -61,6 +61,10 @@ export default function VistaAjustes({
 
         <section className="card">
           <div className="card-h"><h2>Estudio</h2></div>
+          <div className="aj-fila">
+            <div><b>Carrera</b><p className="aviso">La que contaste en la bienvenida.</p></div>
+            <CampoCarrera valor={carrera} onGuardar={onCambiarCarrera} />
+          </div>
           <div className="aj-fila">
             <div><b>Horas por día</b><p className="aviso">Con esto calculo si llegás a cada entrega.</p></div>
             <StepperHoras valor={hpd} onCambiar={onCambiarHoras} />
@@ -103,6 +107,10 @@ export default function VistaAjustes({
           <div className="aj-fila">
             <div><b>¿Tenés dudas?</b><p className="aviso">Preguntas frecuentes sobre entregas, compartir, integraciones y tu cuenta.</p></div>
             <button className="btn btn-sm" onClick={onAyuda}>Ir a Ayuda</button>
+          </div>
+          <div className="aj-fila">
+            <div><b>Bienvenida</b><p className="aviso">Volvé a ver el paso a paso del principio.</p></div>
+            <button className="btn btn-sm" onClick={onVerBienvenida}>Ver de nuevo</button>
           </div>
         </section>
 
@@ -169,5 +177,16 @@ function AccionPeligrosa({ titulo, texto, boton, botonFinal, haciendo, detalle, 
         </form>
       )}
     </div>
+  );
+}
+
+// Carrera: se guarda al salir del campo (o con Enter), sólo si cambió
+function CampoCarrera({ valor, onGuardar }) {
+  const [texto, setTexto] = useState(valor);
+  const guardar = () => { if (texto.trim() !== valor) onGuardar(texto.trim()); };
+  return (
+    <input className="campo aj-carrera" placeholder="Ej: Diseño Multimedial" value={texto}
+           onChange={e => setTexto(e.target.value)} onBlur={guardar}
+           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
   );
 }
