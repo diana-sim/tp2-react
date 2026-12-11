@@ -1275,3 +1275,15 @@ kbd { font: 600 11px/1 var(--titulos); padding: 3px 6px; border-radius: 6px; bac
 /* ---------- v7: calendario con semanas completas; los días de otro mes, más clarito ---------- */
 .cal-celda.fuera { opacity: .45; background: transparent; }
 .cal-celda.fuera.hoy { opacity: 1; }
+
+/* ---------- v7: textos que se cortaban antes de tiempo ----------
+   Los formularios en columna (Mi cuenta, zona de peligro) tenían todo limitado a 440 px,
+   también las listas y los textos. Ahora solo los campos y botones tienen ese ancho;
+   el texto usa todo el lugar (hasta una línea cómoda de leer, 75 caracteres). */
+.aj-form-col { max-width: none; }
+.aj-form-col > .campo, .aj-form-col > .btn, .aj-form-col > .aj-form-pie { max-width: 440px; width: 100%; }
+.aj-form-col > .btn { width: auto; }
+.aj-form-col > .aj-lista, .aj-form-col > .aviso, .aj-form-col > .error { max-width: 75ch; }
+/* Casillas y radios con el rosa de la app en vez del azul del navegador */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--rosa-t); }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--rosa-t); outline-offset: 2px; }
