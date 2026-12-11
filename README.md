@@ -208,3 +208,26 @@ contactos/{uidA_uidB}                      // id con los dos uid ordenados: uno 
 - `src/services/cuenta.js`: `reauthenticateWithCredential`, `updatePassword`, `verifyBeforeUpdateEmail`,
   `sendPasswordResetEmail` y `deleteUser`, más la limpieza de los datos de Firestore antes de borrar.
 - **Después de mergear, publicar `firestore.rules`** (borrar la propia ficha en `usuarios`).
+
+## v7: buscador
+
+- `src/lib/buscar.js`: la lógica del buscador, en funciones puras (reciben arrays y devuelven arrays nuevos).
+- `src/components/Buscador.jsx`: la ventana del buscador (Cmd/Ctrl + K), con teclado y resultados agrupados.
+
+| Método | Dónde se usa en `buscar.js` |
+|---|---|
+| `filter` | quedarse con las entregas, materias y compañeros que coinciden |
+| `map` | armar el objeto de cada resultado (título, detalle, tipo) |
+| `sort` | ordenar: primero lo que empieza con lo buscado, después por fecha |
+| `slice` | mostrar solo los primeros resultados de cada grupo |
+| `find` | encontrar el uid de la otra persona en un contacto |
+| `some` | ¿alguno de los campos (título, materia) contiene la palabra? |
+| `every` | ¿están todas las palabras buscadas? ("tp frontend") |
+| `includes` | ¿este texto contiene esta palabra? |
+| `reduce` | contar cuántas entregas tiene cada materia, y el total de resultados |
+| `forEach` | juntar los grupos en una sola lista para moverse con las flechas |
+| `indexOf` | saber dónde aparece lo buscado para resaltarlo |
+
+### v7: onboarding
+La primera vez que entrás, `Onboarding.jsx` te guía en 7 pasos (nombre, carrera, materias, horas, vista y un mini tutorial). Usa un solo estado `paso` y un array `PASOS`; cada paso se muestra con `&&` según `PASOS[paso]`. Las animaciones son `@keyframes` en `index.css` (sección "v7 · Onboarding").
+

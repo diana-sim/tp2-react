@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ingresar, registrarse, ingresarConGoogle, mandarMailContrasena, mensajeDeError } from '../services/auth.js';
 import Icono from './Icono.jsx';
 import LogoGoogle from './LogoGoogle.jsx';
 import Mascota from './Mascota.jsx';
 
 // Pantalla de login y signup: es UN solo formulario que cambia de modo.
+// v7: a la izquierda, una "vitrina" animada que va mostrando lo que hace la app (mismas animaciones CSS del onboarding).
 // v6: rediseño sobre un fondo animado que ocupa toda la pantalla. A la izquierda se cuenta qué
 // es Al día (con una muestra de cómo se ven las entregas); a la derecha, el formulario.
 // No hace falta avisarle a App cuando sale bien: Firebase detecta la sesión
@@ -78,23 +79,7 @@ export default function Login() {
         <h2>Organizá la facu y llegá a todas tus entregas.</h2>
         <p className="login-bajada">Cargás tus entregas, le contás cuánto tiempo tenés por día y te avisa cuáles están en riesgo antes de que sea tarde.</p>
 
-        {/* Muestra de cómo se ve: tres entregas pintadas según su urgencia */}
-        <div className="login-muestra" aria-hidden="true">
-          {MUESTRA.map(m => (
-            <div key={m.titulo} className={'login-entrega tarjeta-' + m.color}>
-              <span className="login-entrega-top"><span>{m.materia}</span><span className={'sit sit-' + m.color}>{m.estado}</span></span>
-              <b>{m.titulo}</b>
-              <span className="barra"><i style={{ width: m.avance + '%', background: 'var(--tinta)' }}></i></span>
-            </div>
-          ))}
-          <Mascota pose="saludando" tamano={92} />
-        </div>
-
-        <ul className="login-puntos">
-          <li><Icono nombre="ritmo" tamano={18} /> Aprende tu ritmo y calcula si llegás</li>
-          <li><Icono nombre="grupo" tamano={18} /> Entregas compartidas con tus compañeros</li>
-          <li><Icono nombre="chispa" tamano={18} /> Importá tus materias con IA desde el plan de estudios</li>
-        </ul>
+        <Vitrina />
       </aside>
 
       <div className="login-lado">
@@ -146,6 +131,117 @@ export default function Login() {
         </p>
       </form>
       </div>
+    </div>
+  );
+}
+
+// ---------- Vitrina (v7): 4 escenas que se van turnando solas ----------
+// Cada escena es un mini dibujo animado con CSS. `key={escena}` hace que React la vuelva a montar,
+// así la animación arranca de cero cada vez que aparece.
+const ESCENAS = [
+  { titulo: 'Cargá tus entregas', texto: 'Cada una con su materia y su fecha, pintada según qué tan urgente es.' },
+  { titulo: 'Desarmalas en partes', texto: 'Tachá cada parte y mirá cómo avanza la barra.' },
+  { titulo: 'Te aviso si no llegás', texto: 'Con tus horas por día y tu ritmo real, calculo si te da el tiempo.' },
+  { titulo: 'Hacelas en grupo', texto: 'Compartí una entrega y repártanse las partes con tus compañeros.' },
+];
+const DURACION = 4500; // ms que se queda cada escena
+
+function Vitrina() {
+  const [escena, setEscena] = useState(0);
+  const [pausa, setPausa] = useState(false);
+
+  // Cada DURACION ms pasa a la siguiente (y vuelve a la primera con %). Si el mouse está encima, espera.
+  // Con "reducir movimiento" activado no se mueve sola: se cambia con los puntitos.
+  useEffect(() => {
+    const quieta = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (pausa || quieta) return;
+    const id = setTimeout(() => setEscena(e => (e + 1) % ESCENAS.length), DURACION);
+    return () => clearTimeout(id); // limpiamos el timer si cambia algo antes
+  }, [escena, pausa]);
+
+  const actual = ESCENAS[escena];
+  return (
+    <div className="vitrina" onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
+      <div className="vit-escenario" key={escena} aria-hidden="true">
+        {escena === 0 && <EscenaEntregas />}
+        {escena === 1 && <EscenaPartes />}
+        {escena === 2 && <EscenaAviso />}
+        {escena === 3 && <EscenaGrupo />}
+      </div>
+      <div className="vit-texto" key={'t' + escena} aria-live="polite">
+        <b>{actual.titulo}</b>
+        <span>{actual.texto}</span>
+      </div>
+      <div className="vit-puntos">
+        {ESCENAS.map((e, i) => (
+          <button key={e.titulo} type="button" className={i === escena ? 'on' : ''} aria-label={e.titulo}
+                  onClick={() => setEscena(i)}>
+            {i === escena && !pausa && <i style={{ animationDuration: DURACION + 'ms' }}></i>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function EscenaEntregas() {
+  return (
+    <div className="esc esc-entregas">
+      {MUESTRA.map(m => (
+        <div key={m.titulo} className={'login-entrega tarjeta-' + m.color}>
+          <span className="login-entrega-top"><span>{m.materia}</span><span className={'sit sit-' + m.color}>{m.estado}</span></span>
+          <b>{m.titulo}</b>
+          <span className="barra"><i style={{ '--avance': m.avance + '%' }}></i></span>
+        </div>
+      ))}
+      <Mascota pose="saludando" tamano={84} />
+    </div>
+  );
+}
+
+function EscenaPartes() {
+  const partes = ['Armar los componentes', 'Conectar Firebase', 'Escribir el informe'];
+  return (
+    <div className="esc esc-partes">
+      <div className="login-entrega">
+        <span className="login-entrega-top"><span>Frontend II</span><span className="vit-cuenta"></span></span>
+        <b>TP2: App React</b>
+        {partes.map(p => <div key={p} className="vit-parte"><span></span><em>{p}</em></div>)}
+        <span className="barra"><i></i></span>
+      </div>
+      <Mascota pose="festejando" tamano={78} />
+    </div>
+  );
+}
+
+function EscenaAviso() {
+  return (
+    <div className="esc esc-aviso">
+      <div className="login-entrega">
+        <span className="login-entrega-top"><span>Diseño Sonoro</span><span className="sit vit-sit"></span></span>
+        <b>Mezcla final</b>
+        <div className="vit-dias">{Array.from({ length: 7 }, (_, i) => <i key={i}></i>)}</div>
+        <span className="vit-calc">Te faltan <b>9 h</b> · tenés <b className="vit-horas"></b> hasta la fecha</span>
+      </div>
+      <Mascota pose="preocupada" tamano={78} />
+    </div>
+  );
+}
+
+function EscenaGrupo() {
+  const gente = [['A', 'rosa'], ['D', 'celeste'], ['M', 'verde']];
+  return (
+    <div className="esc esc-grupo">
+      <div className="login-entrega">
+        <span className="login-entrega-top"><span>Historia del Diseño</span><span className="vit-avatares">
+          {gente.map(([l, c]) => <i key={l} className={'vit-av av-' + c}>{l}</i>)}
+        </span></span>
+        <b>Resumen Bauhaus</b>
+        {['Introducción', 'Gropius y la escuela', 'Conclusión'].map((p, i) => (
+          <div key={p} className="vit-parte vit-asignada"><em>{p}</em><i className={'vit-av av-' + gente[i][1]}>{gente[i][0]}</i></div>
+        ))}
+      </div>
+      <Mascota pose="pensando" tamano={78} />
     </div>
   );
 }

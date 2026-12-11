@@ -17,8 +17,9 @@ import { calcularRitmo, HORAS_POR_DIA_DEFECTO } from './lib/calculos.js';
 import Sidebar from './components/Sidebar.jsx';
 import FormNueva from './components/FormNueva.jsx';
 import MisMaterias from './components/MisMaterias.jsx';
+import Buscador from './components/Buscador.jsx';
 import { unirMaterias, mismaMateria } from './lib/materias.js';
-import Bienvenida from './components/Bienvenida.jsx';
+import Onboarding from './components/Onboarding.jsx';
 import PanelDetalle from './components/PanelDetalle.jsx';
 import VistaHoy from './views/VistaHoy.jsx';
 import VistaEntregas from './views/VistaEntregas.jsx';
@@ -51,6 +52,8 @@ export default function App() {
   const [creando, setCreando] = useState(false);
   const [bienvenida, setBienvenida] = useState(false);    // primera vez: presentar la app
   const [colapsado, setColapsado] = useState(false);      // menú lateral angosto (solo íconos)
+  const [buscando, setBuscando] = useState(false);               // v7: ventana del buscador
+  const [filtroMateria, setFiltroMateria] = useState('');          // v7: materia elegida en el buscador
   const [editandoMaterias, setEditandoMaterias] = useState(false); // ventana "Mis materias" (v5)
   const [planInicial, setPlanInicial] = useState(null);             // v6: plan elegido desde Ajustes
 
@@ -148,6 +151,15 @@ export default function App() {
       .then(setFeriados)
       .catch(e => console.warn('No se pudieron leer los feriados', e));
     prepararGoogle();
+  }, []);
+
+  // v7: Cmd + K (Mac) o Ctrl + K (Windows) abre el buscador desde cualquier pantalla
+  useEffect(() => {
+    const atajo = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setBuscando(b => !b); }
+    };
+    window.addEventListener('keydown', atajo);
+    return () => window.removeEventListener('keydown', atajo);
   }, []);
 
   // Tema (v5.1): lo aplicamos en <html data-tema="…"> y el CSS hace el resto.
@@ -440,14 +452,32 @@ export default function App() {
     guardarPreferencia({ vistaPreferida: v });
   };
 
-  // Primera vez: en la bienvenida contó su nombre y eligió su vista favorita.
-  const empezar = async (v, nombre) => {
-    const salioBien = await guardarPreferencia({ vistaPreferida: v, nombre });
-    if (salioBien) { setVista(v); setBienvenida(false); setSeccion('entregas'); }
-    return salioBien;
+  // Primera vez (v7): el onboarding junta todo lo básico y lo guarda de una.
+  const empezar = async ({ nombre: n, carrera, universidad, materias, horasPorDia, vista: v }) => {
+    const salioBien = await guardarPreferencia({
+      vistaPreferida: v, carrera, universidad, horasPorDia,
+      materias, // ya arrancó con las que tenía: si sacó alguna, es a propósito
+    });
+    if (!salioBien) return false;
+    if (n && n !== nombre) await cambiarNombre(n); // también actualiza el directorio y las entregas compartidas
+    setVista(v); setBienvenida(false); setSeccion('hoy');
+    return true;
+  };
+  // "Saltar": queda todo por defecto, y se puede volver a ver desde Ajustes → Ayuda
+  const saltarBienvenida = () => {
+    setBienvenida(false);
+    if (!prefs?.vistaPreferida) guardarPreferencia({ vistaPreferida: 'lista' });
   };
 
-  const irA = s => { setAbierta(null); setSeccion(s); };
+  const irA = s => { setAbierta(null); setSeccion(s); setFiltroMateria(''); };
+
+  // v7: qué hacer con lo que se elige en el buscador
+  const elegirResultado = r => {
+    setBuscando(false);
+    if (r.tipo === 'entrega') setAbierta(r.id);
+    if (r.tipo === 'companero') irA('companeros');
+    if (r.tipo === 'materia') { setAbierta(null); setFiltroMateria(r.titulo); setSeccion('entregas'); }
+  };
 
   const cambiarModo = m => {
     setModo(m);
@@ -547,7 +577,7 @@ export default function App() {
       <Sidebar seccion={seccion} contadores={{ entregas: activas, notificaciones: solicitudes.length + pendientesRecibidas }} onIrA={irA} onNueva={() => setCreando(true)}
                colapsado={colapsado} onAlternar={alternarMenu}
                uid={uid} nombre={nombre} email={usuario.email}
-               tema={tema} onCambiarTema={cambiarTema} onSalir={cerrarSesion} />
+               tema={tema} onCambiarTema={cambiarTema} onSalir={cerrarSesion} onBuscar={() => setBuscando(true)} />
 
       <main className="main">
         {enPrueba && (
@@ -560,7 +590,7 @@ export default function App() {
 
 
         {seccion === 'hoy' && <VistaHoy {...comunes} nombre={nombre} onVerEntregas={verEntregas} onVerRitmo={() => irA('ritmo')} />}
-        {seccion === 'entregas' && <VistaEntregas {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
+        {seccion === 'entregas' && <VistaEntregas key={filtroMateria} busquedaInicial={filtroMateria} {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
         {seccion === 'ritmo' && <VistaRitmo {...comunes} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} />}
         {seccion === 'companeros' && <VistaCompaneros uid={uidVista} miEmail={usuario.email} contactos={contactosVista} tareas={lista}
                                                       onEnviar={enviarContacto} onAceptar={aceptarCompanero} onBorrar={borrarCompanero}
@@ -577,7 +607,8 @@ export default function App() {
                         tema={tema} onCambiarTema={cambiarTema}
                         hpd={hpd} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} onMisMaterias={() => setEditandoMaterias(true)}
                         onCargarPlan={f => { setPlanInicial(f); setEditandoMaterias(true); }}
-                        onAyuda={() => irA('ayuda')} modo={MOSTRAR_DEV ? modo : null} onCambiarModo={cambiarModo}
+                        carrera={prefs?.carrera || ''} onCambiarCarrera={c => guardarPreferencia({ carrera: c })}
+                        onAyuda={() => irA('ayuda')} onVerBienvenida={() => setBienvenida(true)} modo={MOSTRAR_DEV ? modo : null} onCambiarModo={cambiarModo}
                         onReseteada={() => {
                           // v6: después de resetear, la app queda vacía sin recargar
                           setTareas([]); setInvitaciones([]);
@@ -609,11 +640,19 @@ export default function App() {
 
       {creando && <FormNueva materias={materias} ritmo={ritmo} miEmail={usuario.email} onCrear={crear} onCerrar={() => setCreando(false)}
                              onEditarMaterias={() => { setCreando(false); setEditandoMaterias(true); }} />}
+      {buscando && (
+        <Buscador tareas={lista} contactos={contactosVista} materias={materias} miUid={uidVista}
+                  onCerrar={() => setBuscando(false)} onElegir={elegirResultado} />
+      )}
       {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })}
                                          archivoInicial={planInicial} onCerrar={() => { setEditandoMaterias(false); setPlanInicial(null); }} />}
       {/* Sugerencias de email al invitar: tus compañeros (v5.1) */}
       <datalist id="lista-companeros">{companeros.map(f => <option key={f.email} value={f.email}>{f.nombre}</option>)}</datalist>
-      {bienvenida && <Bienvenida onElegir={empezar} />}
+      {bienvenida && (
+        <Onboarding onTerminar={empezar} onSaltar={saltarBienvenida}
+                    inicial={{ nombre: nombre || usuario.displayName || '', carrera: prefs?.carrera, universidad: prefs?.universidad,
+                               materias: misMaterias, horasPorDia: prefs?.horasPorDia, vista }} />
+      )}
       {aviso && <div className="toast">{aviso}</div>}
     </div>
     </DatosApp.Provider>

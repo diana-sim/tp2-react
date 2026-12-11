@@ -20,7 +20,8 @@ function Chip({ t, ritmo, hpd, onAbrir }) {
 
 // Vista Calendario: un mes, con cada entrega en su fecha.
 // Los feriados vienen de una API externa (ver services/feriados.js).
-export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir, onPasarTodasACalendar }) {
+// buscando (v7): si hay una búsqueda, muestra en qué meses están los resultados para saltar ahí.
+export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir, onPasarTodasACalendar, buscando = false }) {
   // Guardamos el primer día del mes que se está mirando.
   const [mes, setMes] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
 
@@ -35,18 +36,24 @@ export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir,
   });
   const sinFecha = tareas.filter(t => !t.fechaEntrega);
 
-  // Armamos las celdas: huecos al principio (para que el día 1 caiga en su día de la semana) + los días del mes.
+  // v7: resultados de la búsqueda por mes → { '2026-10': 2, '2026-11': 1 } (reduce cuenta en un solo recorrido)
+  const porMes = buscando
+    ? tareas.filter(t => t.fechaEntrega).reduce((acc, t) => { const m = t.fechaEntrega.slice(0, 7); acc[m] = (acc[m] || 0) + 1; return acc; }, {})
+    : {};
+  const mesesConResultados = Object.keys(porMes).sort();
+  const nombreMes = clave => { const t = new Date(clave + '-15T12:00').toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
+
+  // Armamos las celdas con semanas completas (v7): arrancamos el lunes anterior al día 1 y terminamos
+  // el domingo posterior al último día. Los días que no son de este mes se ven más clarito.
   const huecos = (mes.getDay() + 6) % 7; // getDay: 0 = domingo. Lo pasamos a 0 = lunes.
   const diasDelMes = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
-  const celdas = [
-    ...Array(huecos).fill(null),
-    ...Array.from({ length: diasDelMes }, (_, i) => new Date(mes.getFullYear(), mes.getMonth(), i + 1)),
-  ];
-  while (celdas.length % 7) celdas.push(null);
+  const totalCeldas = Math.ceil((huecos + diasDelMes) / 7) * 7;
+  const celdas = Array.from({ length: totalCeldas }, (_, i) => new Date(mes.getFullYear(), mes.getMonth(), i - huecos + 1));
+  const esDelMes = d => d.getMonth() === mes.getMonth();
 
   const hoy = claveFecha(new Date());
   const props = { ritmo, hpd, onAbrir }; // lo que necesita cada Chip
-  const delMes = celdas.filter(Boolean).flatMap(d => porFecha[claveFecha(d)] || []);
+  const delMes = celdas.filter(esDelMes).flatMap(d => porFecha[claveFecha(d)] || []);
   const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
   const feriadosDelMes = feriadosEntre(feriados, claveFecha(mes), claveFecha(ultimoDia));
 
@@ -66,15 +73,27 @@ export default function Calendario({ tareas, ritmo, hpd, feriados = {}, onAbrir,
         </div>
       </div>
 
+      {/* v7: con una búsqueda, saltar a los meses donde hay resultados */}
+      {buscando && mesesConResultados.length > 0 && (
+        <div className="cal-saltos">
+          <span>Resultados en:</span>
+          {mesesConResultados.map(m => (
+            <button key={m} className={'btn btn-sm' + (m === claveFecha(mes).slice(0, 7) ? ' on' : '')}
+                    onClick={() => setMes(new Date(m + '-01T12:00'))}>
+              {nombreMes(m)} ({porMes[m]})
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="cal-grid">
         {DIAS.map(d => <div key={d} className="cal-dia-n">{d}</div>)}
         {celdas.map((d, i) => {
-          if (!d) return <div key={i} className="cal-celda vacia"></div>;
           const clave = claveFecha(d);
           const deEseDia = porFecha[clave] || [];
           const feriado = feriados[clave];
           return (
-            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '') + (feriado ? ' feriado' : '')}>
+            <div key={i} className={'cal-celda' + (clave === hoy ? ' hoy' : '') + (clave < hoy ? ' pasado' : '') + (feriado ? ' feriado' : '') + (esDelMes(d) ? '' : ' fuera')}>
               <span className="cal-num">
                 {d.getDate()}
                 {feriado && <span className="cal-feriado" title={feriado.nombre}>{feriado.nombre}</span>}

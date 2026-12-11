@@ -2,6 +2,41 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v7 — Buscador
+
+### Login animado
+- A la izquierda del login, una **vitrina** que se va turnando sola (cada 4,5 s, se pausa con el mouse encima) entre 4 escenas animadas: cargar entregas, desarmarlas en partes, el aviso de riesgo y el trabajo en grupo. Los puntitos muestran cuánto falta para la siguiente y sirven para saltar.
+- El texto y el formulario entran con una animación suave. En el celular queda sólo el texto que va cambiando, para que el formulario esté cerca. Respeta `prefers-reduced-motion`.
+
+### Onboarding por pasos
+- La bienvenida ahora es un paso a paso (`Onboarding.jsx`, reemplaza a `Bienvenida.jsx`): hola con Posti → nombre → carrera y universidad → materias (a mano o con IA desde el plan de estudios) → horas por día → vista favorita → cómo se usa.
+- Animaciones en CSS puro (`@keyframes`): una entrega que viaja por el tablero, mini previews de cada vista, un semáforo que cambia según tus horas y tres mini tutoriales. Respetan `prefers-reduced-motion`.
+- Todo se guarda junto al final; "Saltar" deja los valores por defecto.
+- Ajustes → Estudio: nuevo campo **Carrera**. Ajustes → Ayuda: **Ver la bienvenida de nuevo**.
+
+- **Buscador de entregas, materias y compañeros:** botón *Buscar* arriba en la barra lateral, o
+  Cmd + K (Ctrl + K en Windows) desde cualquier pantalla. Muestra los resultados agrupados, resalta
+  lo que coincide, no importan las mayúsculas ni las tildes ("diseno" encuentra "Diseño") y se puede
+  buscar con varias palabras ("tp frontend"). Con las flechas te movés y con Enter abrís:
+  - una **entrega** abre su detalle;
+  - una **materia** lleva a *Mis entregas* filtrada por esa materia;
+  - un **compañero** lleva a *Compañeros*.
+- **Buscador de Mis entregas:** mientras buscás, busca en todas (activas y terminadas) y avisa
+  cuántas encontró. En el Calendario aparecen botones con los meses donde hay resultados, para saltar
+  ahí.
+- El botón *Nueva entrega* se ve igual en todas las pantallas.
+- **Textos que se cortaban antes de tiempo:** en Mi cuenta y la zona de peligro, las listas y avisos
+  ocupaban solo 440 px; ahora solo los campos y botones tienen ese ancho. Las casillas usan el rosa
+  de la app.
+- **Cortes de línea más prolijos:** los textos centrados (estados vacíos, títulos) se reparten en
+  líneas parejas (`text-wrap: balance`) y en los párrafos no queda una palabra sola en la última
+  línea (`text-wrap: pretty`).
+- **Calendario con semanas completas:** se ven también los días del mes anterior y del siguiente
+  que completan la primera y la última semana, más clarito (con sus entregas y feriados).
+- **Métodos de array:** toda la lógica está en `src/lib/buscar.js`, en funciones puras comentadas
+  que usan `filter`, `map`, `sort`, `slice`, `find`, `some`, `every`, `includes`, `reduce`,
+  `forEach` e `indexOf`.
+
 ## v6 — Rediseño de la interfaz (barra lateral, Notificaciones, Ajustes y Ayuda)
 
 - **Barra lateral nueva:** tarjeta flotante. De arriba a abajo: logo, Notificaciones, una línea, las
@@ -41,6 +76,14 @@ Registro de los cambios de cada versión publicada de **Al día**.
   El color queda para dos cosas: la urgencia de una entrega (rojo = vencida o en riesgo, ámbar =
   justo o vence pronto, verde = con tiempo) y la columna del tablero. Así no hay tres códigos de
   color mezclados. Se borró `src/lib/colores.js` y la paleta de Mis materias.
+- **Mi ritmo rediseñado:** más visual y con consejos para usar el dato.
+  - Un medidor muestra dónde estás entre "te sobra tiempo" y "te falta tiempo".
+  - Consejo claro: si subestimás, "sumale un X% de tiempo"; si sobrestimás, "podés calcular un X%
+    menos"; con un ejemplo (si pensás 4 h → reservá…).
+  - *Cómo venís calculando*: gráfico de tendencia (SVG) con cuánto le erraste a cada entrega en orden
+    de fecha, y una frase que dice si vas mejorando (compara la primera mitad con la segunda).
+  - *Por materia*: barras que salen del centro (a la izquierda te lleva menos, a la derecha más) y en
+    cuál le errás más.
 - **Horas por día con stepper:** en Ajustes y en Mi ritmo, botones − / + y el número se puede
   escribir (de 1 a 24 horas). Antes eran opciones fijas (1 a 8).
 - **Cargar plan de estudios desde Ajustes:** al lado de *Editar materias* hay un botón para subir el
