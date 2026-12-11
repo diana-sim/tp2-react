@@ -2,6 +2,56 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v6 — Rediseño de la interfaz (barra lateral, Notificaciones, Ajustes y Ayuda)
+
+- **Barra lateral nueva:** tarjeta flotante. De arriba a abajo: logo, Notificaciones, una línea, las
+  cuatro páginas (Hoy, Mis entregas, Mi ritmo, Compañeros), Posti con *Nueva entrega*, el selector de
+  tema y tu perfil. El botón redondo del borde la achica a solo íconos. En el celular pasa a ser una
+  barra arriba con las páginas, la campanita y tu foto.
+- **Menú del perfil:** tocar tu perfil abre un menú con tu nombre y *Ajustes* (los dos llevan a
+  Ajustes), *Ayuda* y *Cerrar sesión*. Se cierra tocando afuera o con Escape.
+- **Tema en la barra:** píldora con sol (claro), luna (oscuro) y pantalla (automático: sigue a la compu
+  o al celular). Colapsada queda vertical.
+- **Notificaciones:** juntan en un solo lugar las solicitudes para sumarte a entregas compartidas y
+  las de compañeros. La campanita tiene un punto naranja cuando hay algo pendiente. Antes las
+  solicitudes de entregas aparecían arriba de cada pantalla.
+- **Ajustes** (reemplaza al menú del perfil): lista compacta con *Mi cuenta*, *Estudio*, *Apariencia* y
+  *Ayuda*. *Mi cuenta* se edita ahí mismo (foto, nombre, cambiar email, cambiar contraseña o pedir
+  el mail para restablecerla), sin pop-up. Debajo hay una **zona de peligro** (como la de GitHub) con dos acciones:
+  - *Resetear cuenta*: empezás de cero (se van tus entregas, materias y equipos) sin perder
+    la cuenta, tu nombre, tu foto ni tus compañeros.
+  - *Borrar cuenta*.
+  - Cambiar el email o la contraseña, resetear y borrar la cuenta piden la contraseña actual
+    (`reauthenticateWithCredential`), porque Firebase exige un login reciente para esas operaciones.
+  - El email nuevo se confirma con un link (`verifyBeforeUpdateEmail`): no cambia hasta que lo tocás.
+  - Borrar la cuenta elimina las entregas que creaste, te saca de las compartidas, rechaza tus
+    invitaciones, borra tus compañeros, tus preferencias y tu ficha, y al final el usuario (`deleteUser`).
+- **Rediseño visual:**
+  - Grilla común: el contenido arranca siempre a 40 px de la barra lateral (hasta 1400 px de ancho),
+    todos los bloques se separan 20 px y las tarjetas de una misma fila tienen la misma altura.
+    *Hoy* usa una grilla de 2 columnas; Ajustes y Ayuda, 2 columnas iguales.
+  - Jerarquía de texto más marcada: títulos grandes en *Outfit*, cuerpo en *Inter*
+    (las dos de Google Fonts).
+  - Grises neutros en vez de cálidos; tarjetas blancas sin borde y más redondeadas; botones píldora;
+    lo activo (menú, pestañas, tema) en negro.
+  - Fondo más claro y cada sección de *Hoy* agrupada en una caja gris apenas más oscura, para que
+    se lea junta. Las entregas urgentes son tarjetas del color de su urgencia y *Cómo vas* son cuatro
+    números con el color de cada columna del tablero, que llevan al tablero.
+- **Menos colores (se saca el color por materia de la v5.1):** las materias se ven siempre en gris.
+  El color queda para dos cosas: la urgencia de una entrega (rojo = vencida o en riesgo, ámbar =
+  justo o vence pronto, verde = con tiempo) y la columna del tablero. Así no hay tres códigos de
+  color mezclados. Se borró `src/lib/colores.js` y la paleta de Mis materias.
+- **Horas por día con stepper:** en Ajustes y en Mi ritmo, botones − / + y el número se puede
+  escribir (de 1 a 24 horas). Antes eran opciones fijas (1 a 8).
+- **Cargar plan de estudios desde Ajustes:** al lado de *Editar materias* hay un botón para subir el
+  plan (PDF o captura); se abre Mis materias y la IA lo lee enseguida.
+- **Posti en WebP:** las 4 poses pasaron de PNG a WebP (más livianas, con transparencia). Se probó
+  sumar más poses desde otra hoja de dibujos, pero el estilo (manos, pies, proporciones) no
+  coincidía con el de los originales, así que quedaron solo las 4.
+- **Ayuda:** preguntas frecuentes por tema (entregas, compartir, integraciones, tu cuenta), con
+  `<details>` nativos: se abren y cierran sin JavaScript.
+- **Reglas de Firestore:** cada persona puede borrar su propia ficha en `usuarios`. Hay que publicarlas.
+
 ## v5.1 — Modo oscuro, colores por materia, foto de perfil y compañeros
 
 - **Modo oscuro:** en el perfil → *Tema*: Claro, Oscuro o Auto (sigue a la compu o el celular).

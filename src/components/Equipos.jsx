@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Avatar from './Avatar.jsx';
+import Mascota from './Mascota.jsx';
 import { nombreVisible } from '../lib/personas.js';
 
 // Equipos (v5.1): grupos de compañeros con nombre, para invitar a todos juntos a una entrega.
@@ -82,7 +83,10 @@ export default function Equipos({ equipos, companeros, onGuardar }) {
         </div>
       )}
       {!editando && equipos.length === 0 && companeros.length > 0 && (
-        <p className="aviso">Armá un equipo (por ejemplo, tu grupo de TP) y después invitalo entero al crear una entrega.</p>
+        <div className="con-mascota equipos-vacio">
+          <Mascota pose="pensando" tamano={72} />
+          <p className="aviso">Armá un equipo (por ejemplo, tu grupo de TP) y después invitalo entero al crear una entrega.</p>
+        </div>
       )}
     </div>
   );
