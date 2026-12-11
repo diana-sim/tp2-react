@@ -26,9 +26,10 @@ const DESCRIPCION = {
 };
 
 // Sección "Mis entregas": selector de vista + filtros compartidos.
-export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onCambiarVista, onAbrir, onMover, onNueva, onPasarTodasACalendar }) {
-  const [filtro, setFiltro] = useState('activas');
-  const [busqueda, setBusqueda] = useState('');
+// busquedaInicial (v7): si venís del buscador eligiendo una materia, arranca filtrada por ella.
+export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onCambiarVista, onAbrir, onMover, onNueva, onPasarTodasACalendar, busquedaInicial = '' }) {
+  const [filtro, setFiltro] = useState(busquedaInicial ? 'todas' : 'activas');
+  const [busqueda, setBusqueda] = useState(busquedaInicial);
 
   // El buscador vale para las tres vistas. El filtro de estado no se usa en el
   // Tablero, porque ahí los estados ya son las columnas.

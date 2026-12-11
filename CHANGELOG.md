@@ -2,6 +2,19 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v7 — Buscador
+
+- **Buscador de entregas, materias y compañeros:** botón *Buscar* arriba en la barra lateral, o
+  Cmd + K (Ctrl + K en Windows) desde cualquier pantalla. Muestra los resultados agrupados, resalta
+  lo que coincide, no importan las mayúsculas ni las tildes ("diseno" encuentra "Diseño") y se puede
+  buscar con varias palabras ("tp frontend"). Con las flechas te movés y con Enter abrís:
+  - una **entrega** abre su detalle;
+  - una **materia** lleva a *Mis entregas* filtrada por esa materia;
+  - un **compañero** lleva a *Compañeros*.
+- **Métodos de array:** toda la lógica está en `src/lib/buscar.js`, en funciones puras comentadas
+  que usan `filter`, `map`, `sort`, `slice`, `find`, `some`, `every`, `includes`, `reduce`,
+  `forEach` e `indexOf`.
+
 ## v6 — Rediseño de la interfaz (barra lateral, Notificaciones, Ajustes y Ayuda)
 
 - **Barra lateral nueva:** tarjeta flotante. De arriba a abajo: logo, Notificaciones, una línea, las

@@ -21,7 +21,7 @@ const TEMAS = [
 const NOTIFICACIONES = { clave: 'notificaciones', icono: 'campana', texto: 'Notificaciones', punto: true };
 
 // contadores = { entregas, companeros, notificaciones } → numerito (o punto) al lado de cada sección
-export default function Sidebar({ seccion, contadores = {}, onIrA, onNueva, colapsado, onAlternar, uid, nombre, email, tema, onCambiarTema, onSalir }) {
+export default function Sidebar({ seccion, contadores = {}, onIrA, onNueva, colapsado, onAlternar, uid, nombre, email, tema, onCambiarTema, onSalir, onBuscar }) {
   const [menu, setMenu] = useState(false);   // menú del perfil abierto o cerrado
   const zonaPerfil = useRef(null);
 
@@ -65,6 +65,10 @@ export default function Sidebar({ seccion, contadores = {}, onIrA, onNueva, cola
         </button>
       </div>
 
+      {/* v7: buscador (también se abre con Cmd/Ctrl + K) */}
+      <button className="sb-buscar" onClick={onBuscar} aria-label="Buscar" title={colapsado ? 'Buscar (⌘K)' : undefined}>
+        <Icono nombre="buscar" tamano={17} /><span className="sb-txt">Buscar</span><kbd className="sb-txt">⌘K</kbd>
+      </button>
       <nav className="sb-grupo sb-notis" aria-label="Notificaciones">{item(NOTIFICACIONES)}</nav>
       <div className="sb-sep" role="separator"></div>
       <nav className="sb-grupo sb-paginas" aria-label="Secciones">{PAGINAS.map(item)}</nav>
