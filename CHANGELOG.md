@@ -18,6 +18,9 @@ Registro de los cambios de cada versión publicada de **Al día**.
 - **Textos que se cortaban antes de tiempo:** en Mi cuenta y la zona de peligro, las listas y avisos
   ocupaban solo 440 px; ahora solo los campos y botones tienen ese ancho. Las casillas usan el rosa
   de la app.
+- **Cortes de línea más prolijos:** los textos centrados (estados vacíos, títulos) se reparten en
+  líneas parejas (`text-wrap: balance`) y en los párrafos no queda una palabra sola en la última
+  línea (`text-wrap: pretty`).
 - **Calendario con semanas completas:** se ven también los días del mes anterior y del siguiente
   que completan la primera y la última semana, más clarito (con sus entregas y feriados).
 - **Métodos de array:** toda la lógica está en `src/lib/buscar.js`, en funciones puras comentadas

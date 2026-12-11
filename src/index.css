@@ -1287,3 +1287,11 @@ kbd { font: 600 11px/1 var(--titulos); padding: 3px 6px; border-radius: 6px; bac
 /* Casillas y radios con el rosa de la app en vez del azul del navegador */
 input[type="checkbox"], input[type="radio"] { accent-color: var(--rosa-t); }
 input[type="checkbox"]:focus-visible { outline: 2px solid var(--rosa-t); outline-offset: 2px; }
+
+/* ---------- v7: cortes de línea más prolijos ----------
+   balance: reparte el texto centrado en líneas parejas (sin una palabra sola abajo).
+   pretty: en los párrafos comunes evita que la última línea quede con una sola palabra. */
+p, li { text-wrap: pretty; }
+h1, h2, h3, .vacio p, .vacio h3, .buscador-vacio p, .equipos-vacio p, .login-intro h2, .ritmo-tit { text-wrap: balance; }
+.vacio.con-mascota, .con-mascota.equipos-vacio { gap: 8px; }
+.vacio.con-mascota > :not(.mascota), .equipos-vacio > :not(.mascota) { max-width: 52ch; }
