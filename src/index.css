@@ -1129,3 +1129,19 @@ button:focus:not(:focus-visible) { outline: none; }
   .login-muestra, .login-puntos { display: none; }
   .login-lado { padding: 24px 16px 40px; }
 }
+
+/* ---------- v6: fondo del login con círculos desenfocados y animados ---------- */
+.login-intro { position: relative; overflow: hidden; isolation: isolate; }
+.login-intro > :not(.login-fondo) { position: relative; z-index: 1; }
+.login-fondo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.login-fondo i { position: absolute; display: block; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
+.login-fondo i:nth-child(1) { width: 55%; aspect-ratio: 1; left: -12%; top: -14%; background: var(--rosa); animation: flotar1 18s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(2) { width: 48%; aspect-ratio: 1; right: -10%; top: 8%; background: var(--lila); animation: flotar2 22s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(3) { width: 50%; aspect-ratio: 1; left: 18%; bottom: -18%; background: var(--durazno); animation: flotar3 20s ease-in-out infinite alternate; }
+.login-fondo i:nth-child(4) { width: 36%; aspect-ratio: 1; right: 4%; bottom: 6%; background: var(--celeste); opacity: .6; animation: flotar1 26s ease-in-out infinite alternate-reverse; }
+@keyframes flotar1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18%, 14%) scale(1.15); } }
+@keyframes flotar2 { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-20%, 18%) scale(.95); } }
+@keyframes flotar3 { from { transform: translate(0, 0) scale(1); } to { transform: translate(14%, -16%) scale(1.2); } }
+:root[data-tema="oscuro"] .login-fondo i { opacity: .45; }
+@media (prefers-color-scheme: dark) { :root[data-tema="sistema"] .login-fondo i { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .login-fondo i { animation: none; } }

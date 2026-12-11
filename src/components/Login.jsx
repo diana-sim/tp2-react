@@ -71,6 +71,8 @@ export default function Login() {
     <div className="login login-split">
       {/* Izquierda: qué es Al día. En el celular queda arriba y más corta. */}
       <aside className="login-intro">
+        {/* Fondo: círculos de color desenfocados que se mueven despacio */}
+        <div className="login-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div className="login-marca"><span className="login-logo-chico"><Icono nombre="check" tamano={18} /></span>Al día</div>
         <h2>Organizá la facu y llegá a todas tus entregas.</h2>
         <p className="login-bajada">Cargás tus entregas, le contás cuánto tiempo tenés por día y te avisa cuáles están en riesgo antes de que sea tarde.</p>
