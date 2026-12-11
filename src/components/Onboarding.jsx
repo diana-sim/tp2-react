@@ -115,7 +115,7 @@ export default function Onboarding({ inicial = {}, onTerminar, onSaltar }) {
             <div className="onb-paso">
               <span className="onb-num">Paso 3</span>
               <h2>¿Qué materias cursás?</h2>
-              <p className="onb-lead">Aparecen al crear una entrega, así no las escribís cada vez.</p>
+              <p className="onb-lead">Aparecen al crear una entrega, así no las escribís cada vez. No hace falta cargarlas todas ahora: las podés ir sumando a medida que usás la app.</p>
               {iaConfigurada && (
                 <>
                   <input ref={archivo} type="file" hidden accept={TIPOS_ACEPTADOS.join(',')} onChange={leerPlan} />
