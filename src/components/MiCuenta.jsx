@@ -6,7 +6,8 @@ import { mensajeDeError } from '../services/auth.js';
 
 // Mi cuenta (v6): las filas de tu perfil dentro de Ajustes (foto, nombre, email y contraseña).
 // Cada fila se abre en el lugar para editarla; no hay pop-up.
-export default function MiCuenta({ uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre }) {
+// conGoogle (v6): si entrás con Google, el email y la contraseña los maneja Google; acá solo se muestran.
+export default function MiCuenta({ uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre, conGoogle }) {
   const archivo = useRef(null);
   const [abierto, setAbierto] = useState(null);   // 'nombre' | 'email' | 'clave' | null
   const [msj, setMsj] = useState({ texto: '', ok: false });
@@ -63,8 +64,8 @@ export default function MiCuenta({ uid, nombre, email, tieneFoto, onCambiarFoto,
 
       {/* Email */}
       <div className="aj-fila">
-        <div><b>Email</b><p className="aviso aj-mail">{email}</p></div>
-        <button className="btn btn-sm" onClick={() => abrir('email')}>{abierto === 'email' ? 'Cancelar' : 'Cambiar'}</button>
+        <div><b>Email</b><p className="aviso aj-mail">{email}{conGoogle && ' · cuenta de Google'}</p></div>
+        {!conGoogle && <button className="btn btn-sm" onClick={() => abrir('email')}>{abierto === 'email' ? 'Cancelar' : 'Cambiar'}</button>}
       </div>
       {abierto === 'email' && (
         <form className="aj-form aj-form-col" onSubmit={e => {
@@ -80,11 +81,11 @@ export default function MiCuenta({ uid, nombre, email, tieneFoto, onCambiarFoto,
         </form>
       )}
 
-      {/* Contraseña */}
-      <div className="aj-fila">
+      {/* Contraseña (las cuentas de Google no tienen contraseña en Al día) */}
+      {!conGoogle && <div className="aj-fila">
         <div><b>Contraseña</b><p className="aviso">••••••••</p></div>
         <button className="btn btn-sm" onClick={() => abrir('clave')}>{abierto === 'clave' ? 'Cancelar' : 'Cambiar'}</button>
-      </div>
+      </div>}
       {abierto === 'clave' && (
         <form className="aj-form aj-form-col" onSubmit={e => {
           e.preventDefault();

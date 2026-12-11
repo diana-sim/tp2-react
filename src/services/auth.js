@@ -1,7 +1,8 @@
 // TODO lo de cuentas de usuario (login, registro, salir) está en este archivo.
-// Usa Firebase Authentication con email y contraseña.
+// Usa Firebase Authentication con email y contraseña, y desde la v6 también con Google.
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from '../firebase.js';
 
@@ -21,6 +22,22 @@ export function registrarse(email, contrasena) {
 export function ingresar(email, contrasena) {
   return signInWithEmailAndPassword(auth, email, contrasena);
 }
+
+// LOGIN CON GOOGLE (v6): abre la ventanita de Google para elegir la cuenta.
+// Si es la primera vez, Firebase crea la cuenta solo; si ya había una con ese email, entra a esa.
+export function ingresarConGoogle() {
+  const proveedor = new GoogleAuthProvider();
+  proveedor.setCustomParameters({ prompt: 'select_account' }); // siempre deja elegir la cuenta
+  return signInWithPopup(auth, proveedor);
+}
+
+// ¿Esta cuenta entra solo con Google? (no tiene contraseña propia en Al día)
+export const esCuentaGoogle = usuario =>
+  Boolean(usuario?.providerData?.some(p => p.providerId === 'google.com')) &&
+  !usuario.providerData.some(p => p.providerId === 'password');
+
+// "¿Olvidaste tu contraseña?": Firebase manda un mail con un link para elegir otra.
+export const mandarMailContrasena = email => sendPasswordResetEmail(auth, email);
 
 // LOGOUT
 export function salir() {
@@ -43,6 +60,11 @@ export function mensajeDeError(error) {
     'auth/missing-password': 'Escribí tu contraseña actual.',
     'auth/requires-recent-login': 'Por seguridad, cerrá sesión, volvé a entrar y probá de nuevo.',
     'auth/operation-not-allowed': 'Firebase no permite este cambio: revisá que la verificación de email esté activada.',
+    // v6: Google
+    'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y probá de nuevo.',
+    'auth/unauthorized-domain': 'Este sitio todavía no está autorizado para entrar con Google (Firebase → Authentication → Dominios autorizados).',
+    'auth/account-exists-with-different-credential': 'Ya hay una cuenta con ese email. Entrá con tu email y contraseña.',
+    'auth/user-mismatch': 'Elegiste otra cuenta de Google. Usá la misma con la que entraste.',
   };
   return mensajes[error.code] || 'Algo salió mal. Probá de nuevo.';
 }

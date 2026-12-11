@@ -31,8 +31,9 @@ const FAQ = [
   {
     tema: 'Tu cuenta',
     preguntas: [
-      ['¿Cómo cambio mi email o mi contraseña?', 'En Ajustes → Mi cuenta. Para cambiar el email te mandamos un link al email nuevo, y el cambio se hace cuando lo tocás.'],
-      ['Me olvidé la contraseña', 'En Ajustes → Mi cuenta → Contraseña, "Te mando un mail". Te llega un link para elegir una nueva.'],
+      ['¿Puedo entrar con Google?', 'Sí: en la pantalla de ingreso tocá "Continuar con Google" y elegí tu cuenta. Si ya tenías una cuenta con ese mismo email, entrás a esa.'],
+      ['¿Cómo cambio mi email o mi contraseña?', 'En Ajustes → Mi cuenta. Para cambiar el email te mandamos un link al email nuevo, y el cambio se hace cuando lo tocás. Si entrás con Google, el email y la contraseña se manejan desde tu cuenta de Google.'],
+      ['Me olvidé la contraseña', 'En la pantalla de ingreso, escribí tu email y tocá "¿Olvidaste tu contraseña?". Te llega un link para elegir una nueva.'],
       ['¿Qué pasa si borro mi cuenta?', 'Se eliminan las entregas que creaste (también para quienes las compartían), salís de las que te compartieron y se borran tus compañeros, materias y preferencias. No se puede deshacer.'],
       ['¿Dónde se guardan mis datos?', 'En Firebase (Google): las entregas en Cloud Firestore y la cuenta en Firebase Authentication. Solo las personas de cada entrega pueden verla.'],
     ],

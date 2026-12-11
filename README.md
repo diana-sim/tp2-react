@@ -55,7 +55,7 @@ y la acompañan en cualquier compu o celular.
 
 - `src/firebase.js`: conexión con Firebase (lee las variables del `.env`)
 - `src/services/cuenta.js` (v6): cambiar email y contraseña, mail para restablecerla y borrar la cuenta
-- `src/services/auth.js`: login, signup y logout
+- `src/services/auth.js`: login, signup y logout (v6: también entrar con Google y "¿Olvidaste tu contraseña?")
   (`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`, `signOut`)
 - `src/services/tareas.js`: **todas** las operaciones con Firestore sobre entregas
   (`getDocs`, `getDoc`, `addDoc`, `updateDoc`, `setDoc`, `deleteDoc`,

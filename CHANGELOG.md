@@ -48,6 +48,12 @@ Registro de los cambios de cada versión publicada de **Al día**.
 - **Posti en WebP:** las 4 poses pasaron de PNG a WebP (más livianas, con transparencia). Se probó
   sumar más poses desde otra hoja de dibujos, pero el estilo (manos, pies, proporciones) no
   coincidía con el de los originales, así que quedaron solo las 4.
+- **Login rediseñado y entrar con Google:** tarjeta centrada con el logo, campos rellenos, botón para
+  ver u ocultar la contraseña, *¿Olvidaste tu contraseña?* (manda el mail para elegir otra) y, abajo,
+  *Continuar con Google* (`GoogleAuthProvider` + `signInWithPopup`). La primera vez se usa el nombre
+  de la cuenta de Google. Para quien entra con Google, Ajustes no muestra cambiar email ni contraseña,
+  y resetear o borrar la cuenta se confirma con la ventanita de Google (`reauthenticateWithPopup`).
+  Hay que activar Google en Firebase → Authentication → Sign-in method.
 - **Ayuda:** preguntas frecuentes por tema (entregas, compartir, integraciones, tu cuenta), con
   `<details>` nativos: se abren y cierran sin JavaScript.
 - **Reglas de Firestore:** cada persona puede borrar su propia ficha en `usuarios`. Hay que publicarlas.
