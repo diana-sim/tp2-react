@@ -27,7 +27,7 @@ export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, on
             <li><b>Desarmalas en partes</b> y mirá cómo avanzás.</li>
           </ol>
           <p className="aviso aviso-arriba">Extra: si me contás cuánto tiempo te lleva cada cosa, aprendo tu ritmo y te aviso si no llegás.</p>
-          <button className="btn btn-pri" onClick={onNueva}>+ Nueva entrega</button>
+          <button className="btn btn-pri" onClick={onNueva}><Icono nombre="mas" /> Nueva entrega</button>
           </div>
         </div>
       </>

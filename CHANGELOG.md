@@ -11,6 +11,10 @@ Registro de los cambios de cada versión publicada de **Al día**.
   - una **entrega** abre su detalle;
   - una **materia** lleva a *Mis entregas* filtrada por esa materia;
   - un **compañero** lleva a *Compañeros*.
+- **Buscador de Mis entregas:** mientras buscás, busca en todas (activas y terminadas) y avisa
+  cuántas encontró. En el Calendario aparecen botones con los meses donde hay resultados, para saltar
+  ahí.
+- El botón *Nueva entrega* se ve igual en todas las pantallas.
 - **Métodos de array:** toda la lógica está en `src/lib/buscar.js`, en funciones puras comentadas
   que usan `filter`, `map`, `sort`, `slice`, `find`, `some`, `every`, `includes`, `reduce`,
   `forEach` e `indexOf`.

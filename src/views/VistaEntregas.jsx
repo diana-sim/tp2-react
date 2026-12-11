@@ -33,13 +33,14 @@ export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onC
 
   // El buscador vale para las tres vistas. El filtro de estado no se usa en el
   // Tablero, porque ahí los estados ya son las columnas.
+  // v7: mientras buscás, se busca en TODAS (si no, una entrega terminada no aparecía).
+  const texto = busqueda.trim().toLowerCase();
   const visibles = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
     const { pasa } = FILTROS.find(f => f.clave === filtro);
     return tareas
-      .filter(t => vista === 'tablero' || pasa(t))
+      .filter(t => vista === 'tablero' || texto || pasa(t))
       .filter(t => !texto || t.titulo.toLowerCase().includes(texto) || t.materia.toLowerCase().includes(texto));
-  }, [tareas, filtro, busqueda, vista]);
+  }, [tareas, filtro, texto, vista]);
 
   const comunes = { ritmo, hpd, onAbrir };
 
@@ -50,7 +51,7 @@ export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onC
           <h1>Mis entregas</h1>
           <p className="sub">{DESCRIPCION[vista]}</p>
         </div>
-        <button className="btn btn-pri" onClick={onNueva}>+ Nueva entrega</button>
+        <button className="btn btn-pri" onClick={onNueva}><Icono nombre="mas" /> Nueva entrega</button>
       </div>
 
       <div className="barra-vistas">
@@ -67,7 +68,7 @@ export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onC
         {vista !== 'tablero' && (
           <div className="tabs">
             {FILTROS.map(f => (
-              <button key={f.clave} className={'tab' + (filtro === f.clave ? ' on' : '')} onClick={() => setFiltro(f.clave)}>
+              <button key={f.clave} className={'tab' + (filtro === f.clave && !texto ? ' on' : '')} onClick={() => { setFiltro(f.clave); setBusqueda(''); }}>
                 {f.texto} <span className="tab-n">{tareas.filter(f.pasa).length}</span>
               </button>
             ))}
@@ -78,13 +79,20 @@ export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onC
                value={busqueda} onChange={e => setBusqueda(e.target.value)} />
       </div>
 
+      {texto && tareas.length > 0 && (
+        <p className="busqueda-info">
+          {visibles.length === 0 ? 'Ninguna entrega' : `${visibles.length} ${visibles.length === 1 ? 'entrega' : 'entregas'}`} con "{busqueda.trim()}", entre todas (activas y terminadas).
+          <button className="link-btn" onClick={() => setBusqueda('')}>Borrar búsqueda</button>
+        </p>
+      )}
+
       {tareas.length === 0 ? (
         <div className="card">
           <div className="vacio">
             <Mascota pose="pensando" tamano={96} />
             <h3>Todavía no cargaste entregas</h3>
             <p>Empezá por la que más te preocupa: con una sola ya te puedo ayudar.</p>
-            <button className="btn btn-pri" onClick={onNueva}>+ Nueva entrega</button>
+            <button className="btn btn-pri" onClick={onNueva}><Icono nombre="mas" /> Nueva entrega</button>
           </div>
         </div>
       ) : vista === 'lista' ? (
@@ -96,7 +104,7 @@ export default function VistaEntregas({ tareas, ritmo, hpd, feriados, vista, onC
       ) : vista === 'tablero' ? (
         <Tablero tareas={visibles} {...comunes} onMover={onMover} />
       ) : (
-        <Calendario tareas={visibles} {...comunes} feriados={feriados} onPasarTodasACalendar={onPasarTodasACalendar} />
+        <Calendario tareas={visibles} {...comunes} feriados={feriados} onPasarTodasACalendar={onPasarTodasACalendar} buscando={Boolean(texto)} />
       )}
     </>
   );
