@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { buscarPorEmail } from '../services/usuarios.js';
 import { iniciales, nombreVisible } from '../lib/personas.js';
+import Avatar from './Avatar.jsx';
+import { useDatosApp } from '../lib/contexto.js';
 
 // Bloque "Compartida con" dentro del detalle de una entrega.
 // Desde la v3.1 no se suma a nadie directo: se le envía una SOLICITUD,
@@ -10,6 +12,7 @@ export default function Compartir({ tarea, uid, onInvitar, onCancelarInvitacion,
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [buscando, setBuscando] = useState(false);
+  const { equipos } = useDatosApp();
 
   const miembros = tarea.miembros || [];
   const invitados = tarea.invitados || [];
@@ -47,6 +50,18 @@ export default function Compartir({ tarea, uid, onInvitar, onCancelarInvitacion,
     }
   };
 
+  // Invitar a un equipo entero (v5.1): una solicitud por integrante que todavía no esté.
+  const invitarEquipo = async id => {
+    const eq = equipos.find(e => e.id === id);
+    if (!eq) return;
+    const faltan = eq.personas.filter(p => !miembros.includes(p.uid) && !invitados.includes(p.uid));
+    if (!faltan.length) return setError('Todo el equipo ya está en la entrega o tiene la solicitud.');
+    setError('');
+    setBuscando(true);
+    for (const p of faltan) await onInvitar(p);
+    setBuscando(false);
+  };
+
   return (
     <div className="bloque">
       <div className="bloque-h">
@@ -71,7 +86,7 @@ export default function Compartir({ tarea, uid, onInvitar, onCancelarInvitacion,
 
           return (
             <li className="miembro" key={m}>
-              <span className="avatar avatar-sm" aria-hidden="true">{iniciales(info)}</span>
+              <Avatar uid={m} ficha={info} clase="avatar-sm" />
               <span className="miembro-txt">
                 <span className="miembro-n">{nombreVisible(info)}{yo && ' (vos)'}</span>
                 <span className="miembro-e">{dueno ? 'Creó la entrega' : info.email}</span>
@@ -107,8 +122,15 @@ export default function Compartir({ tarea, uid, onInvitar, onCancelarInvitacion,
 
       {error && <p className="error error-sub">{error}</p>}
 
+      {equipos.length > 0 && (
+        <select className="campo campo-equipo" value="" aria-label="Invitar a un equipo" disabled={buscando}
+                onChange={e => invitarEquipo(e.target.value)}>
+          <option value="">Invitar a un equipo…</option>
+          {equipos.map(eq => <option key={eq.id} value={eq.id}>{eq.nombre} ({eq.personas.length})</option>)}
+        </select>
+      )}
       <form className="fila-f" onSubmit={invitar}>
-        <input className="campo crece" type="email" placeholder="email@de.tu.companero" aria-label="Email de la persona"
+        <input className="campo crece" type="email" placeholder="email@de.tu.companero" aria-label="Email de la persona" list="lista-companeros"
                value={email} onChange={e => { setEmail(e.target.value); setError(''); }} />
         <button className="btn btn-sm" type="submit" disabled={buscando}>
           {buscando ? 'Buscando…' : 'Invitar'}

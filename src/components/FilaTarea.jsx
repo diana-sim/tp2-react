@@ -3,6 +3,7 @@ import { fmtFecha, textoDias } from '../lib/formato.js';
 import BarraProgreso from './BarraProgreso.jsx';
 import EtiquetaSituacion from './EtiquetaSituacion.jsx';
 import MarcaCompartida from './MarcaCompartida.jsx';
+import TagMateria from './TagMateria.jsx';
 
 // Una fila de la vista Lista (y de "Hoy").
 export default function FilaTarea({ tarea, ritmo, hpd, onAbrir }) {
@@ -14,7 +15,7 @@ export default function FilaTarea({ tarea, ritmo, hpd, onAbrir }) {
       <div className="fila-izq">
         <div className="fila-tit"><MarcaCompartida tarea={tarea} />{tarea.titulo}</div>
         <div className="fila-meta">
-          <span className="tag">{tarea.materia}</span>
+          <TagMateria materia={tarea.materia} />
           <span>{fmtFecha(tarea.fechaEntrega)}</span>
           {!terminada && tarea.fechaEntrega && <span>{textoDias(diasRestantes(tarea))}</span>}
         </div>

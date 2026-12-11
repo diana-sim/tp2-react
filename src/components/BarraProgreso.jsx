@@ -7,7 +7,7 @@ export default function BarraProgreso({ tarea, color }) {
   return (
     <div className="barra" role="progressbar" aria-valuenow={progreso(tarea)} aria-valuemin="0" aria-valuemax="100">
       <i style={{ width: progreso(tarea) + '%', background: COLORES[color] }}></i>
-      <i style={{ width: progresoEnCurso(tarea) + '%', background: '#DCEAF1' }}></i>
+      <i style={{ width: progresoEnCurso(tarea) + '%', background: 'var(--celeste-bg)' }}></i>
     </div>
   );
 }

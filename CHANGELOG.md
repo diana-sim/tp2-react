@@ -2,6 +2,30 @@
 
 Registro de los cambios de cada versión publicada de **Al día**.
 
+## v5.1 — Modo oscuro, colores por materia, foto de perfil y compañeros
+
+- **Modo oscuro:** en el perfil → *Tema*: Claro, Oscuro o Auto (sigue a la compu o el celular).
+  Se guarda en las preferencias (`tema`) y en el navegador, así el login ya sale en el tema elegido.
+  Todos los colores pasaron a variables de CSS; el modo oscuro solo redefine esas variables.
+- **Color por materia:** en *Mis materias*, el circulito de cada materia abre una paleta de 8 colores.
+  La etiqueta de la materia se ve con ese color en la lista, el tablero, el detalle y las solicitudes.
+  Sin elegir, cada materia tiene un color estable que sale de su nombre. Se guarda en
+  `coloresMaterias` (los colores son de cada persona, no de la entrega).
+- **Foto de perfil:** perfil → *Agregar foto*. Se recorta en cuadrado y se achica a 160 px en el
+  navegador (`<canvas>`), y se guarda como texto (~10 KB) en `usuarios/{uid}.foto`. Sin Firebase
+  Storage, que pide el plan pago. Se ve en el perfil, las personas de una entrega, los responsables
+  de cada parte y los compañeros.
+- **Compañeros:** sección nueva, estilo red social. Se agrega por email con solicitud (aceptar o
+  rechazar), se ven las enviadas y se puede eliminar a alguien. Cada compañero muestra cuántas entregas
+  comparten. Al invitar a una entrega, el email sugiere tus compañeros.
+- **Equipos:** en Compañeros se arman grupos con nombre (por ejemplo, tu grupo de TP). Al crear o
+  compartir una entrega, *Invitar a un equipo…* manda la solicitud a todos sus integrantes de una.
+  Los equipos son tuyos (se guardan en `equipos` de tus preferencias): los demás no ven el equipo.
+- **Contenido centrado:** en monitores grandes la app ya no queda pegada a la izquierda.
+- **Contexto de React:** `DatosApp` (src/lib/contexto.js) da el color de cada materia y la foto de
+  cada persona a cualquier componente, sin pasar props por todos los niveles.
+- **Reglas de Firestore:** colección `contactos` y un tope de tamaño para la foto. Hay que publicarlas.
+
 ## v5 — Mis materias e importación con IA
 
 - **Mis materias:** lista propia de materias, guardada en las preferencias (`materias: []`).

@@ -95,3 +95,10 @@ export const crearInvitacionesDemo = () => [
     invitados: [YO], invitadosInfo: { [YO]: { ...FICHAS[YO], invitadoPor: 'Fede Ortiz' } },
   }),
 ];
+
+// Compañeros de prueba (v5.1): Sofi ya es compañera; Fede te mandó una solicitud.
+const contacto = (otro, estado, de) => ({
+  id: [YO, otro].sort().join('_'), miembros: [YO, otro], de, para: de === YO ? otro : YO, estado, creada: Date.now(),
+  info: { [YO]: FICHAS[YO], [otro]: FICHAS[otro] },
+});
+export const crearContactosDemo = () => [contacto(COMPANERA, 'aceptada', COMPANERA), contacto(OTRO, 'pendiente', OTRO)];

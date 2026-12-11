@@ -93,10 +93,10 @@ tareas/{id}
 }
 
 usuarios/{uid}
-{ email, nombre }                            // directorio: sirve para invitar por email
+{ email, nombre, foto? }                    // foto: data URL de ~10 KB (v5.1)                            // directorio: sirve para invitar por email
 
 usuarios/{uid}/config/preferencias
-{ vistaPreferida, horasPorDia, nombre, menuColapsado, migradoV3, materias }
+{ vistaPreferida, horasPorDia, nombre, menuColapsado, migradoV3, materias, coloresMaterias, tema }
 ```
 
 ### Por qué las entregas no están dentro de cada usuario
@@ -182,3 +182,17 @@ Configuración (una sola vez):
 
 Si `VITE_RECAPTCHA_SITE_KEY` está vacío, el botón de importar aparece desactivado; cargar materias a mano funciona igual.
 El modelo se puede cambiar con `VITE_GEMINI_MODEL` (por defecto `gemini-4-hydrogen`).
+
+## v5.1: tema, colores, fotos y compañeros
+
+```
+contactos/{uidA_uidB}                      // id con los dos uid ordenados: uno solo por par de personas
+{ miembros: [de, para], de, para, info: { uid: { email, nombre } }, estado: 'pendiente' | 'aceptada', creada }
+```
+
+- `src/services/contactos.js`: leer, enviar (si la otra persona ya te había mandado una, se acepta), aceptar y borrar.
+- `src/views/VistaCompaneros.jsx`: la sección Compañeros.
+- `src/components/Avatar.jsx`: foto o iniciales. `src/components/TagMateria.jsx`: etiqueta con el color de la materia.
+- `src/lib/contexto.js`: contexto de React con `colorMateria` y `fotoDe`. `src/lib/colores.js`: paleta y color por defecto.
+- `src/lib/imagen.js`: recorta y achica la foto con `<canvas>`.
+- **Después de mergear, publicar `firestore.rules` en Firebase Console** (colección `contactos` y tope de la foto).
