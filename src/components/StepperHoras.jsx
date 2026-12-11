@@ -21,7 +21,9 @@ export default function StepperHoras({ valor, onCambiar }) {
     <div className="stepper" role="group" aria-label="Horas por día">
       <button type="button" onClick={() => cambiar(valor - 1)} disabled={valor <= MIN} aria-label="Una hora menos">−</button>
       <label>
+        {/* El ancho del campo sigue a la cantidad de cifras, así "7 horas" queda centrado */}
         <input type="text" inputMode="numeric" aria-label="Horas por día" value={texto ?? valor}
+               style={{ width: `${Math.max(String(texto ?? valor).length, 1) + 0.6}ch` }}
                onChange={e => setTexto(e.target.value)} onBlur={confirmar}
                onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
         <span>{valor === 1 ? 'hora' : 'horas'}</span>

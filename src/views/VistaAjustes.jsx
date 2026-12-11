@@ -22,7 +22,7 @@ const MODOS = [
 // Lo de "Mi cuenta" (foto, nombre, email, contraseña) está en el pop-up que abre tu perfil.
 export default function VistaAjustes({
   uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre, tema, onCambiarTema,
-  hpd, onCambiarHoras, onMisMaterias, onCargarPlan, onAyuda, modo, onCambiarModo, onReseteada,
+  hpd, onCambiarHoras, onMisMaterias, onCargarPlan, onAyuda, modo, onCambiarModo, onReseteada, conGoogle,
 }) {
   const plan = useRef(null); // selector de archivo para "Cargar plan de estudios"
 
@@ -32,21 +32,21 @@ export default function VistaAjustes({
       <div className="ajustes">
         <section className="card">
           <div className="card-h"><h2>Mi cuenta</h2></div>
-          <MiCuenta {...{ uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre }} />
+          <MiCuenta {...{ uid, nombre, email, tieneFoto, onCambiarFoto, onCambiarNombre, conGoogle }} />
 
           {/* Zona de peligro, como la de GitHub: lo que no se puede deshacer, aparte y en rojo */}
           <div className="peligro">
             <h3>Zona de peligro</h3>
-            <AccionPeligrosa
+            <AccionPeligrosa conGoogle={conGoogle}
               titulo="Resetear cuenta" texto="Empezás de cero, pero tu cuenta sigue."
               boton="Resetear" botonFinal="Resetear mi cuenta" haciendo="Reseteando…"
               detalle={<>
                 <li>Las entregas que <b>creaste</b> se eliminan para todos; de las <b>compartidas</b>, salís.</li>
-                <li>Se borran tus materias, sus colores y tus equipos.</li>
+                <li>Se borran tus materias y tus equipos.</li>
                 <li>Quedan tu nombre, tu foto, tus compañeros y el tema.</li>
               </>}
               accion={async clave => { await resetearCuenta(clave); onReseteada(); }} />
-            <AccionPeligrosa
+            <AccionPeligrosa conGoogle={conGoogle}
               titulo="Borrar cuenta" texto="Se borran tu cuenta y todos tus datos."
               boton="Borrar cuenta" botonFinal="Borrar mi cuenta para siempre" haciendo="Borrando…"
               detalle={<>
@@ -125,7 +125,8 @@ export default function VistaAjustes({
 
 // ---------- Una acción de la zona de peligro (resetear o borrar) ----------
 // Pide la contraseña y que marques "Entiendo" antes de hacer algo que no se puede deshacer.
-function AccionPeligrosa({ titulo, texto, boton, botonFinal, haciendo, detalle, accion }) {
+// Con cuenta de Google no hay contraseña: al confirmar se abre la ventanita de Google.
+function AccionPeligrosa({ titulo, texto, boton, botonFinal, haciendo, detalle, accion, conGoogle }) {
   const [abierto, setAbierto] = useState(false);
   const [clave, setClave] = useState('');
   const [entiendo, setEntiendo] = useState(false);
@@ -160,9 +161,11 @@ function AccionPeligrosa({ titulo, texto, boton, botonFinal, haciendo, detalle, 
         <form className="aj-form aj-form-col" onSubmit={confirmar}>
           <ul className="aj-lista">{detalle}</ul>
           {error && <p className="error">{error}</p>}
-          <input className="campo" type="password" placeholder="Tu contraseña" aria-label={'Contraseña para ' + titulo.toLowerCase()} autoComplete="current-password" value={clave} onChange={e => setClave(e.target.value)} />
+          {conGoogle
+            ? <p className="aviso">Para confirmar te vamos a pedir que elijas tu cuenta de Google.</p>
+            : <input className="campo" type="password" placeholder="Tu contraseña" aria-label={'Contraseña para ' + titulo.toLowerCase()} autoComplete="current-password" value={clave} onChange={e => setClave(e.target.value)} />}
           <label className="aj-check"><input type="checkbox" checked={entiendo} onChange={e => setEntiendo(e.target.checked)} /> Entiendo que no se puede deshacer.</label>
-          <button className="btn btn-sm btn-peligro-lleno" disabled={!entiendo || !clave || ocupado}>{ocupado ? haciendo : botonFinal}</button>
+          <button className="btn btn-sm btn-peligro-lleno" disabled={!entiendo || (!conGoogle && !clave) || ocupado}>{ocupado ? haciendo : botonFinal}</button>
         </form>
       )}
     </div>

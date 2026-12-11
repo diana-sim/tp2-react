@@ -11,7 +11,7 @@ import VistaCompaneros from './views/VistaCompaneros.jsx';
 import VistaNotificaciones from './views/VistaNotificaciones.jsx';
 import VistaAjustes from './views/VistaAjustes.jsx';
 import VistaAyuda from './views/VistaAyuda.jsx';
-import { escucharSesion, salir } from './services/auth.js';
+import { escucharSesion, salir, esCuentaGoogle } from './services/auth.js';
 import Login from './components/Login.jsx';
 import { calcularRitmo, HORAS_POR_DIA_DEFECTO } from './lib/calculos.js';
 import Sidebar from './components/Sidebar.jsx';
@@ -86,7 +86,12 @@ export default function App() {
         setCargando(true);
         const id = u.uid;
         try {
-          const preferencias = await leerPreferencias(id);
+          let preferencias = await leerPreferencias(id);
+          // v6: si entró con Google y todavía no tiene nombre, usamos el de su cuenta de Google.
+          if (!preferencias?.nombre && u.displayName) {
+            preferencias = { ...preferencias, nombre: u.displayName };
+            guardarPreferencias(id, { nombre: u.displayName }).catch(() => {});
+          }
           const ficha = { email: u.email, nombre: preferencias?.nombre || '' };
 
           // Dejamos su email en el directorio para que puedan invitarla a entregas.
@@ -567,7 +572,7 @@ export default function App() {
                                onAceptarCompanero={aceptarCompanero} onRechazarCompanero={c => borrarCompanero(c, 'rechazar')} />
         )}
         {seccion === 'ajustes' && (
-          <VistaAjustes uid={uid} nombre={nombre} email={usuario.email} tieneFoto={Boolean(fichas[uid]?.foto)}
+          <VistaAjustes uid={uid} nombre={nombre} email={usuario.email} tieneFoto={Boolean(fichas[uid]?.foto)} conGoogle={esCuentaGoogle(usuario)}
                         onCambiarFoto={cambiarFoto} onCambiarNombre={cambiarNombre}
                         tema={tema} onCambiarTema={cambiarTema}
                         hpd={hpd} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} onMisMaterias={() => setEditandoMaterias(true)}

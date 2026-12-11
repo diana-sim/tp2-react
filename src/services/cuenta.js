@@ -1,17 +1,20 @@
 // Mi cuenta (v6): cambiar contraseña, cambiar email, restablecer contraseña, resetear y borrar la cuenta.
 // Firebase pide haber iniciado sesión hace poco para estas acciones; por eso cada una pide
 // la contraseña actual y "re-autentica" (reauthenticateWithCredential) antes de hacerla.
+// v6: si la cuenta es de Google no hay contraseña: se confirma con la ventanita de Google.
 import {
   EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail,
-  sendPasswordResetEmail, deleteUser,
+  deleteUser, GoogleAuthProvider, reauthenticateWithPopup,
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase.js';
 import { leerTareas, borrarTarea, quitarMiembro, leerInvitaciones, rechazarInvitacion } from './tareas.js';
 import { leerContactos, borrarContacto } from './contactos.js';
+import { esCuentaGoogle } from './auth.js';
 
 const reautenticar = contrasenaActual => {
   const u = auth.currentUser;
+  if (esCuentaGoogle(u)) return reauthenticateWithPopup(u, new GoogleAuthProvider());
   return reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, contrasenaActual));
 };
 
@@ -28,7 +31,7 @@ export async function cambiarEmail(actual, nuevoEmail) {
 }
 
 // Para quien no se acuerda de su contraseña: le llega un mail para elegir una nueva.
-export const mandarMailContrasena = email => sendPasswordResetEmail(auth, email);
+export { mandarMailContrasena } from './auth.js';
 
 // Las entregas: las tuyas se eliminan para todos; de las compartidas salís. También rechaza tus invitaciones.
 async function borrarEntregas(uid) {
