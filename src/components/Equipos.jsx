@@ -6,8 +6,9 @@ import { nombreVisible } from '../lib/personas.js';
 // Equipos (v5.1): grupos de compañeros con nombre, para invitar a todos juntos a una entrega.
 // Son tuyos (se guardan en tus preferencias): los demás no ven el equipo, les llega la invitación.
 // equipos = [{ id, nombre, personas: [{ uid, email, nombre }] }] · companeros = [{ uid, email, nombre }]
+// yo = { uid, email, nombre }: vos también sos parte del equipo, aunque no te guardemos en la lista.
 // onGuardar(lista de equipos como { id, nombre, miembros: [uid] }) → Promise<bool>
-export default function Equipos({ equipos, companeros, onGuardar }) {
+export default function Equipos({ yo, equipos, companeros, onGuardar }) {
   const [editando, setEditando] = useState(null); // { id, nombre, miembros: Set } o null
   const [error, setError] = useState('');
 
@@ -75,9 +76,10 @@ export default function Equipos({ equipos, companeros, onGuardar }) {
         <div className="equipos">
           {equipos.map(eq => (
             <button key={eq.id} className="equipo" onClick={() => editar(eq)} title="Editar equipo">
-              <span className="avatares">{eq.personas.slice(0, 5).map(p => <Avatar key={p.uid} uid={p.uid} ficha={p} clase="avatar-sm" />)}</span>
+              <span className="avatares">{[yo, ...eq.personas].slice(0, 5).map(p => <Avatar key={p.uid} uid={p.uid} ficha={p} clase="avatar-sm" />)}</span>
               <b>{eq.nombre}</b>
-              <span className="nota">{eq.personas.length} {eq.personas.length === 1 ? 'integrante' : 'integrantes'}</span>
+              {/* +1: vos también estás en el equipo */}
+              <span className="nota">{eq.personas.length + 1} integrantes</span>
             </button>
           ))}
         </div>

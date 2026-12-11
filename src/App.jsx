@@ -603,7 +603,7 @@ export default function App() {
         {seccion === 'hoy' && <VistaHoy {...comunes} nombre={nombre} onVerEntregas={verEntregas} onVerRitmo={() => irA('ritmo')} />}
         {seccion === 'entregas' && <VistaEntregas key={filtroMateria} busquedaInicial={filtroMateria} {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
         {seccion === 'ritmo' && <VistaRitmo {...comunes} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} />}
-        {seccion === 'companeros' && <VistaCompaneros uid={uidVista} miEmail={usuario.email} contactos={contactosVista} tareas={lista}
+        {seccion === 'companeros' && <VistaCompaneros uid={uidVista} miEmail={usuario.email} miNombre={nombre} contactos={contactosVista} tareas={lista}
                                                       onEnviar={enviarContacto} onAceptar={aceptarCompanero} onBorrar={borrarCompanero}
                                                       onGuardarEquipos={guardarEquipos} />}
         {seccion === 'notificaciones' && (

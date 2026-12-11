@@ -10,7 +10,7 @@ const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Sección "Compañeros" (v5.1): contactos con solicitud, como en una red social.
 // contactos = [{ id, de, para, estado, info: { uid: { email, nombre } } }]
 // Cada contacto se muestra desde mi lado: "otro" es la persona que no soy yo.
-export default function VistaCompaneros({ uid, miEmail, contactos, tareas, onEnviar, onAceptar, onBorrar, onGuardarEquipos }) {
+export default function VistaCompaneros({ uid, miEmail, miNombre, contactos, tareas, onEnviar, onAceptar, onBorrar, onGuardarEquipos }) {
   const { equipos } = useDatosApp();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -111,7 +111,7 @@ export default function VistaCompaneros({ uid, miEmail, contactos, tareas, onEnv
         )}
       </div>
 
-      <Equipos equipos={equipos} companeros={companeros.map(c => ({ uid: c.otro, ...c.ficha }))} onGuardar={onGuardarEquipos} />
+      <Equipos yo={{ uid, email: miEmail, nombre: miNombre }} equipos={equipos} companeros={companeros.map(c => ({ uid: c.otro, ...c.ficha }))} onGuardar={onGuardarEquipos} />
 
       {enviadas.length > 0 && (
         <div className="card">
