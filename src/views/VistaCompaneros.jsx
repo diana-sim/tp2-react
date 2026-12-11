@@ -83,7 +83,7 @@ export default function VistaCompaneros({ uid, miEmail, contactos, tareas, onEnv
         <div className="card-h"><h2>Tus compañeros</h2><span className="nota">{companeros.length}</span></div>
         {companeros.length === 0 ? (
           <div className="vacio con-mascota">
-            <Mascota pose="saludando" tamano={72} />
+            <Mascota pose="festejando" tamano={80} />
             <p>Todavía no agregaste a nadie. Empezá por quien hace los TPs con vos.</p>
           </div>
         ) : (

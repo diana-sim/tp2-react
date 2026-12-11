@@ -1,22 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DatosApp } from './lib/contexto.js';
-import { colorDeMateria } from './lib/colores.js';
 import {
   leerTareas, crearTarea, actualizarTarea, borrarTarea, leerPreferencias, guardarPreferencias,
   quitarMiembro, migrarTareasViejas, actualizarFichaEnTareas,
   invitarPersona, cancelarInvitacion, leerInvitaciones, aceptarInvitacion, rechazarInvitacion,
 } from './services/tareas.js';
-import Solicitudes from './components/Solicitudes.jsx';
 import { registrarUsuario, buscarPorEmail, guardarFoto, leerFichas } from './services/usuarios.js';
 import { leerContactos, enviarSolicitudContacto, aceptarContacto, borrarContacto } from './services/contactos.js';
 import VistaCompaneros from './views/VistaCompaneros.jsx';
+import VistaNotificaciones from './views/VistaNotificaciones.jsx';
+import VistaAjustes from './views/VistaAjustes.jsx';
+import VistaAyuda from './views/VistaAyuda.jsx';
 import { escucharSesion, salir } from './services/auth.js';
 import Login from './components/Login.jsx';
 import { calcularRitmo, HORAS_POR_DIA_DEFECTO } from './lib/calculos.js';
 import Sidebar from './components/Sidebar.jsx';
 import FormNueva from './components/FormNueva.jsx';
 import MisMaterias from './components/MisMaterias.jsx';
-import { unirMaterias, mismaMateria, claveMateria } from './lib/materias.js';
+import { unirMaterias, mismaMateria } from './lib/materias.js';
 import Bienvenida from './components/Bienvenida.jsx';
 import PanelDetalle from './components/PanelDetalle.jsx';
 import VistaHoy from './views/VistaHoy.jsx';
@@ -51,6 +52,7 @@ export default function App() {
   const [bienvenida, setBienvenida] = useState(false);    // primera vez: presentar la app
   const [colapsado, setColapsado] = useState(false);      // menú lateral angosto (solo íconos)
   const [editandoMaterias, setEditandoMaterias] = useState(false); // ventana "Mis materias" (v5)
+  const [planInicial, setPlanInicial] = useState(null);             // v6: plan elegido desde Ajustes
 
   // ---------- modo dev: datos de prueba en memoria (NO se guardan en Firestore) ----------
   const [modo, setModo] = useState('real');               // 'real' | 'vacio' | 'demo'
@@ -179,7 +181,6 @@ export default function App() {
     leerFichas(faltan).then(f => setFichas(prev => ({ ...prev, ...f }))).catch(() => {});
   }, [claveUids]); // eslint-disable-line react-hooks/exhaustive-deps
   const fotoDe = u => fichas[u === 'demo' ? uid : u]?.foto || null;
-  const colorMateria = m => colorDeMateria(m, prefs?.coloresMaterias || {});
 
   // Equipos (v5.1): se guardan como { id, nombre, miembros: [uid] } y se muestran con los datos de cada
   // compañero. Si alguien deja de ser compañero, desaparece del equipo.
@@ -453,6 +454,21 @@ export default function App() {
   };
   const verEntregas = v => { if (v) cambiarVista(v); irA('entregas'); };
 
+  // Cambiar el nombre: se guarda en las preferencias, en el directorio y en las entregas que comparte.
+  const cambiarNombre = async n => {
+    const salioBien = await guardarPreferencia({ nombre: n });
+    if (salioBien && !enPrueba) {
+      try {
+        await registrarUsuario(uid, usuario.email, n);
+        await actualizarFichaEnTareas(uid, { email: usuario.email, nombre: n });
+        setTareas(prev => prev.map(t => (t.miembrosInfo?.[uid]
+          ? { ...t, miembrosInfo: { ...t.miembrosInfo, [uid]: { email: usuario.email, nombre: n } } }
+          : t)));
+      } catch { /* el nombre ya quedó guardado; los demás lo verán al recargar */ }
+    }
+    return salioBien;
+  };
+
   // ---------- tema, foto y colores (v5.1) ----------
   const cambiarTema = t => { setTema(t); guardarPreferencia({ tema: t }); };
 
@@ -473,8 +489,6 @@ export default function App() {
     return guardarPreferencia({ equipos: lista });
   };
 
-  const cambiarColorMateria = (materia, color) =>
-    guardarPreferencia({ coloresMaterias: { ...(prefs?.coloresMaterias || {}), [claveMateria(materia)]: color } });
 
   // ---------- compañeros (v5.1) ----------
   // enviarContacto devuelve un texto de error para mostrar, o null si salió bien.
@@ -523,30 +537,12 @@ export default function App() {
   const comunes = { tareas: lista, ritmo, hpd, feriados, onAbrir: setAbierta, onNueva: () => setCreando(true) };
 
   return (
-    <DatosApp.Provider value={{ colorMateria, fotoDe, equipos }}>
+    <DatosApp.Provider value={{ fotoDe, equipos }}>
     <div className={'app' + (colapsado ? ' colapsado' : '')}>
-      <Sidebar seccion={seccion} contadores={{ entregas: activas, companeros: pendientesRecibidas }} onIrA={irA} onNueva={() => setCreando(true)}
+      <Sidebar seccion={seccion} contadores={{ entregas: activas, notificaciones: solicitudes.length + pendientesRecibidas }} onIrA={irA} onNueva={() => setCreando(true)}
                colapsado={colapsado} onAlternar={alternarMenu}
-               perfil={{
-                 uid, nombre, email: usuario.email, onSalir: cerrarSesion,
-                 tema, onCambiarTema: cambiarTema, tieneFoto: Boolean(fichas[uid]?.foto), onCambiarFoto: cambiarFoto,
-                 onCambiarNombre: async n => {
-                   const salioBien = await guardarPreferencia({ nombre: n });
-                   // Que el nombre nuevo se vea también en las entregas que comparte.
-                   if (salioBien && !enPrueba) {
-                     try {
-                       await registrarUsuario(uid, usuario.email, n);
-                       await actualizarFichaEnTareas(uid, { email: usuario.email, nombre: n });
-                       setTareas(prev => prev.map(t => (t.miembrosInfo?.[uid]
-                         ? { ...t, miembrosInfo: { ...t.miembrosInfo, [uid]: { email: usuario.email, nombre: n } } }
-                         : t)));
-                     } catch { /* el nombre ya quedó guardado; los demás lo verán al recargar */ }
-                   }
-                   return salioBien;
-                 },
-                 modo: MOSTRAR_DEV ? modo : null, onCambiarModo: cambiarModo,
-                 onMisMaterias: () => setEditandoMaterias(true),
-               }} />
+               uid={uid} nombre={nombre} email={usuario.email}
+               tema={tema} onCambiarTema={cambiarTema} onSalir={cerrarSesion} />
 
       <main className="main">
         {enPrueba && (
@@ -557,8 +553,6 @@ export default function App() {
         )}
         {error && <p className="error error-pag">{error}</p>}
 
-        {/* Solicitudes pendientes: se ven en cualquier sección hasta que las respondas */}
-        <Solicitudes invitaciones={solicitudes} uid={uidVista} onAceptar={aceptar} onRechazar={rechazar} />
 
         {seccion === 'hoy' && <VistaHoy {...comunes} nombre={nombre} onVerEntregas={verEntregas} onVerRitmo={() => irA('ritmo')} />}
         {seccion === 'entregas' && <VistaEntregas {...comunes} vista={vista} onCambiarVista={cambiarVista} onMover={mover} onPasarTodasACalendar={pasarTodasACalendar} />}
@@ -566,6 +560,26 @@ export default function App() {
         {seccion === 'companeros' && <VistaCompaneros uid={uidVista} miEmail={usuario.email} contactos={contactosVista} tareas={lista}
                                                       onEnviar={enviarContacto} onAceptar={aceptarCompanero} onBorrar={borrarCompanero}
                                                       onGuardarEquipos={guardarEquipos} />}
+        {seccion === 'notificaciones' && (
+          <VistaNotificaciones uid={uidVista} invitaciones={solicitudes}
+                               contactos={contactosVista.filter(c => c.estado === 'pendiente' && c.para === uidVista)}
+                               onAceptarEntrega={aceptar} onRechazarEntrega={rechazar}
+                               onAceptarCompanero={aceptarCompanero} onRechazarCompanero={c => borrarCompanero(c, 'rechazar')} />
+        )}
+        {seccion === 'ajustes' && (
+          <VistaAjustes uid={uid} nombre={nombre} email={usuario.email} tieneFoto={Boolean(fichas[uid]?.foto)}
+                        onCambiarFoto={cambiarFoto} onCambiarNombre={cambiarNombre}
+                        tema={tema} onCambiarTema={cambiarTema}
+                        hpd={hpd} onCambiarHoras={h => guardarPreferencia({ horasPorDia: h })} onMisMaterias={() => setEditandoMaterias(true)}
+                        onCargarPlan={f => { setPlanInicial(f); setEditandoMaterias(true); }}
+                        onAyuda={() => irA('ayuda')} modo={MOSTRAR_DEV ? modo : null} onCambiarModo={cambiarModo}
+                        onReseteada={() => {
+                          // v6: después de resetear, la app queda vacía sin recargar
+                          setTareas([]); setInvitaciones([]);
+                          setPrefs(p => ({ ...p, materias: [], coloresMaterias: {}, equipos: [] }));
+                        }} />
+        )}
+        {seccion === 'ayuda' && <VistaAyuda />}
       </main>
 
       {/* El detalle se abre como panel lateral ENCIMA de la sección, sin perderla de vista */}
@@ -590,7 +604,8 @@ export default function App() {
 
       {creando && <FormNueva materias={materias} ritmo={ritmo} miEmail={usuario.email} onCrear={crear} onCerrar={() => setCreando(false)}
                              onEditarMaterias={() => { setCreando(false); setEditandoMaterias(true); }} />}
-      {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })} onColor={cambiarColorMateria} onCerrar={() => setEditandoMaterias(false)} />}
+      {editandoMaterias && <MisMaterias materias={misMaterias} onGuardar={lista => guardarPreferencia({ materias: lista })}
+                                         archivoInicial={planInicial} onCerrar={() => { setEditandoMaterias(false); setPlanInicial(null); }} />}
       {/* Sugerencias de email al invitar: tus compañeros (v5.1) */}
       <datalist id="lista-companeros">{companeros.map(f => <option key={f.email} value={f.email}>{f.nombre}</option>)}</datalist>
       {bienvenida && <Bienvenida onElegir={empezar} />}

@@ -1,13 +1,11 @@
-import { useState } from 'react';
 import { entregasCerradas, horasEstimadas, describirRitmo, MIN_CERRADAS } from '../lib/calculos.js';
 import { fmtHoras, fmtFecha } from '../lib/formato.js';
 import Mascota from '../components/Mascota.jsx';
+import StepperHoras from '../components/StepperHoras.jsx';
 
-const OPCIONES_HORAS = [1, 2, 3, 4, 5, 6, 8];
 
 // Sección "Mi ritmo": qué aprendió la app sobre cómo estimás, y tu disponibilidad.
 export default function VistaRitmo({ tareas, ritmo, hpd, onAbrir, onCambiarHoras }) {
-  const [guardando, setGuardando] = useState(false);
   const desc = describirRitmo(ritmo);
   const cerradas = entregasCerradas(tareas).sort((a, b) => (b.fechaEntrega || '').localeCompare(a.fechaEntrega || ''));
   const maximo = Math.max(1, ...cerradas.map(t => Math.max(horasEstimadas(t), t.horasReales)));
@@ -21,12 +19,6 @@ export default function VistaRitmo({ tareas, ritmo, hpd, onAbrir, onCambiarHoras
   const materias = Object.entries(porMateria)
     .map(([nombre, m]) => ({ nombre, n: m.n, pct: Math.round((m.real / m.est - 1) * 100) }))
     .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
-
-  const cambiarHoras = async h => {
-    setGuardando(true);
-    await onCambiarHoras(h);
-    setGuardando(false);
-  };
 
   return (
     <>
@@ -65,12 +57,7 @@ export default function VistaRitmo({ tareas, ritmo, hpd, onAbrir, onCambiarHoras
         <div className="card">
           <div className="card-h"><h2>Tu tiempo para estudiar</h2></div>
           <p className="aviso aviso-arriba">Horas por día que le podés dedicar a la facu. Con esto calculo si llegás a cada entrega.</p>
-          <div className="opciones">
-            {OPCIONES_HORAS.map(h => (
-              <button key={h} className={'opcion' + (h === hpd ? ' on' : '')} disabled={guardando}
-                      onClick={() => h !== hpd && cambiarHoras(h)}>{h} h</button>
-            ))}
-          </div>
+          <StepperHoras valor={hpd} onCambiar={onCambiarHoras} />
           <p className="aviso">Un "día de estudio" en la app equivale a {hpd} {hpd === 1 ? 'hora' : 'horas'}.</p>
         </div>
       </div>

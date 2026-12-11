@@ -1,7 +1,8 @@
 import { ESTADOS } from '../data/estados.js';
 import { ordenarPorUrgencia, situacion, describirRitmo, proximosDias, horasEstimadas } from '../lib/calculos.js';
 import { saludo, fechaDeHoy, claveFecha } from '../lib/formato.js';
-import FilaTarea from '../components/FilaTarea.jsx';
+import TarjetaEntrega from '../components/TarjetaEntrega.jsx';
+import Icono from '../components/Icono.jsx';
 import MarcaCompartida from '../components/MarcaCompartida.jsx';
 import Mascota from '../components/Mascota.jsx';
 import { feriadosEntre } from '../services/feriados.js';
@@ -17,7 +18,7 @@ export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, on
       <>
         <div className="head"><div><h1>{titulo}</h1><p className="sub cap">{fechaDeHoy()}</p></div></div>
         <div className="card bienv con-mascota">
-          <Mascota pose="saludando" tamano={110} />
+          <Mascota pose="festejando" tamano={110} />
           <div>
           <h2>Organizá la facu a tu manera</h2>
           <ol className="pasos-bienv">
@@ -64,7 +65,7 @@ export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, on
           <h1>{titulo}</h1>
           <p className="sub"><span className="cap">{fechaDeHoy()}</span> · {resumen}</p>
         </div>
-        <button className="btn btn-pri" onClick={onNueva}>+ Nueva entrega</button>
+        <button className="btn btn-pri" onClick={onNueva}><Icono nombre="mas" /> Nueva entrega</button>
       </div>
 
       {/* Posti comenta cómo venís */}
@@ -79,26 +80,54 @@ export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, on
         </p>
       </div>
 
-      <div className="card">
-        <div className="card-h">
-          <h2>Empezá por acá</h2>
-          <button className="link-btn" onClick={() => onVerEntregas('lista')}>Ver lista →</button>
-        </div>
-        {urgentes.length === 0
-          ? <p className="aviso">No tenés entregas activas. Buen momento para descansar.</p>
-          : <div className="filas">{urgentes.map(t => <FilaTarea key={t.id} tarea={t} {...comunes} />)}</div>}
-      </div>
-
-      <div className="rejilla">
-        {/* ---------- agenda ---------- */}
-        <div className="card">
-          <div className="card-h">
-            <h2>Próximas 2 semanas</h2>
-            <button className="link-btn" onClick={() => onVerEntregas('calendario')}>Ver calendario →</button>
+      {/* v6: grilla de 2 columnas. Cada sección va en una caja gris ("grupo").
+          Empezá por acá ocupa todo el ancho; la agenda ocupa dos filas a la derecha. */}
+      <div className="hoy">
+        <section className="grupo hoy-empeza">
+          <div className="sec-h">
+            <h2>Empezá por acá {urgentes.length > 0 && <span className="sec-n">({urgentes.length})</span>}</h2>
+            <button className="link-btn" onClick={() => onVerEntregas('lista')}>Ver lista</button>
           </div>
-          {agenda.length === 0 && <p className="aviso">No vence nada en los próximos 14 días.</p>}
-          {fechasAgenda.length > 0 && (
-            fechasAgenda.map(fecha => (
+          {urgentes.length === 0
+            ? <div className="card"><p className="aviso">No tenés entregas activas. Buen momento para descansar.</p></div>
+            : <div className="tarjetas">{urgentes.map(t => <TarjetaEntrega key={t.id} tarea={t} {...comunes} />)}</div>}
+        </section>
+
+        <section className="grupo hoy-como">
+          <div className="sec-h">
+            <h2>Cómo vas</h2>
+            <button className="link-btn" onClick={() => onVerEntregas('tablero')}>Ver tablero</button>
+          </div>
+          <div className="stats">
+            {ESTADOS.map(e => (
+              <button key={e.clave} className={'stat stat-' + e.clave} onClick={() => onVerEntregas('tablero')}>
+                <span className="stat-l">{e.titulo}</span>
+                <span className="stat-n">{tareas.filter(t => t.estado === e.clave).length}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="grupo hoy-ritmo">
+          <div className="sec-h"><h2>Tu ritmo</h2></div>
+          <div className="card ritmo-mini">
+            <p className={'ritmo-tit ritmo-' + desc.tipo}>{desc.titulo}</p>
+            {sinContar.length > 0 && (
+              <p className="aviso">
+                {sinContar.length === 1 ? 'Una entrega terminada no tiene' : `${sinContar.length} entregas terminadas no tienen`} las
+                horas reales cargadas: <button className="link-btn link-inline" onClick={() => onAbrir(sinContar[0].id)}>{sinContar[0].titulo}</button>
+              </p>
+            )}
+            <button className="link-btn" onClick={onVerRitmo}>Ver mi ritmo</button>
+          </div>
+        </section>
+        <section className="grupo hoy-agenda">
+          <div className="sec-h">
+            <h2>Próximas 2 semanas</h2>
+            <button className="link-btn" onClick={() => onVerEntregas('calendario')}>Calendario</button>
+          </div>
+          <div className="card agenda">
+            {agenda.length === 0 && <p className="aviso">No vence nada en los próximos 14 días.</p>}
+            {fechasAgenda.map(fecha => (
               <div key={fecha} className="agenda-f">
                 <span className={'agenda-d' + (fecha === hoy ? ' hoy' : '')}>{nombreDia(fecha)}</span>
                 <div className="agenda-l">
@@ -113,45 +142,9 @@ export default function VistaHoy({ tareas, ritmo, hpd, feriados = {}, nombre, on
                   ))}
                 </div>
               </div>
-            ))
-          )}
-        </div>
-
-        <div>
-          {/* ---------- cómo vas ---------- */}
-          <div className="card">
-            <div className="card-h">
-              <h2>Cómo vas</h2>
-              <button className="link-btn" onClick={() => onVerEntregas('tablero')}>Ver tablero →</button>
-            </div>
-            <div className="estados-barra">
-              {ESTADOS.map(e => {
-                const n = tareas.filter(t => t.estado === e.clave).length;
-                return n ? <i key={e.clave} style={{ flex: n, background: e.color }} title={`${e.titulo}: ${n}`}></i> : null;
-              })}
-            </div>
-            {ESTADOS.map(e => (
-              <div key={e.clave} className="estado-f">
-                <span className="punto" style={{ background: e.color }}></span>
-                {e.titulo}
-                <span className="estado-n">{tareas.filter(t => t.estado === e.clave).length}</span>
-              </div>
             ))}
           </div>
-
-          {/* ---------- tu ritmo (extra) ---------- */}
-          <div className="card ritmo-mini">
-            <div className="card-h"><h2>Tu ritmo</h2><span className="nota">extra</span></div>
-            <p className={'ritmo-tit ritmo-' + desc.tipo}>{desc.titulo}</p>
-            {sinContar.length > 0 && (
-              <p className="aviso">
-                {sinContar.length === 1 ? 'Una entrega terminada no tiene' : `${sinContar.length} entregas terminadas no tienen`} las
-                horas reales cargadas: <button className="link-btn link-inline" onClick={() => onAbrir(sinContar[0].id)}>{sinContar[0].titulo}</button>
-              </p>
-            )}
-            <button className="link-btn" onClick={onVerRitmo}>Ver mi ritmo →</button>
-          </div>
-        </div>
+        </section>
       </div>
     </>
   );

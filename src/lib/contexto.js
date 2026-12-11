@@ -6,7 +6,6 @@
 import { createContext, useContext } from 'react';
 
 export const DatosApp = createContext({
-  colorMateria: () => 'gris', // nombre de materia → clave de color ('rosa', 'celeste'…)
   fotoDe: () => null,         // uid → foto (data URL) o null
   equipos: [],                // mis equipos: [{ id, nombre, personas: [{ uid, email, nombre }] }]
 });

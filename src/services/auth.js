@@ -39,6 +39,10 @@ export function mensajeDeError(error) {
     'auth/weak-password': 'La contraseña tiene que tener al menos 6 caracteres.',
     'auth/too-many-requests': 'Demasiados intentos. Esperá un ratito y probá de nuevo.',
     'auth/network-request-failed': 'No hay conexión. Revisá tu internet.',
+    // v6: Mi cuenta
+    'auth/missing-password': 'Escribí tu contraseña actual.',
+    'auth/requires-recent-login': 'Por seguridad, cerrá sesión, volvé a entrar y probá de nuevo.',
+    'auth/operation-not-allowed': 'Firebase no permite este cambio: revisá que la verificación de email esté activada.',
   };
   return mensajes[error.code] || 'Algo salió mal. Probá de nuevo.';
 }

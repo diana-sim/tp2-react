@@ -54,6 +54,7 @@ y la acompañan en cualquier compu o celular.
 ## Dónde está cada cosa
 
 - `src/firebase.js`: conexión con Firebase (lee las variables del `.env`)
+- `src/services/cuenta.js` (v6): cambiar email y contraseña, mail para restablecerla y borrar la cuenta
 - `src/services/auth.js`: login, signup y logout
   (`signInWithEmailAndPassword`, `createUserWithEmailAndPassword`, `signOut`)
 - `src/services/tareas.js`: **todas** las operaciones con Firestore sobre entregas
@@ -65,10 +66,9 @@ y la acompañan en cualquier compu o celular.
 - `src/lib/materias.js`: unir, comparar y sugerir materias (sin repetidas, ignora tildes y mayúsculas)
 - `src/services/usuarios.js`: directorio de personas, para poder invitar por email
 - `src/components/Compartir.jsx`: invitar personas (solicitud), cancelar invitaciones y quitar miembros
-- `src/components/Solicitudes.jsx`: aviso para aceptar o rechazar solicitudes recibidas
 - `src/lib/personas.js`: cómo se muestra cada persona (nombre, iniciales)
 - `src/App.jsx`: estado principal y navegación entre secciones
-- `src/views/`: las secciones (Hoy, Mis entregas, Mi ritmo)
+- `src/views/`: las secciones (Hoy, Mis entregas, Mi ritmo, Compañeros, Notificaciones, Ajustes, Ayuda)
 - `src/components/`: piezas reutilizables (panel de detalle, tablero, calendario, formularios…)
 - `src/lib/calculos.js`: progreso, ritmo y situación de cada entrega (se calculan, no se guardan)
 - `src/lib/formato.js`: cómo se muestran horas, fechas y "días de estudio"
@@ -192,7 +192,19 @@ contactos/{uidA_uidB}                      // id con los dos uid ordenados: uno 
 
 - `src/services/contactos.js`: leer, enviar (si la otra persona ya te había mandado una, se acepta), aceptar y borrar.
 - `src/views/VistaCompaneros.jsx`: la sección Compañeros.
-- `src/components/Avatar.jsx`: foto o iniciales. `src/components/TagMateria.jsx`: etiqueta con el color de la materia.
-- `src/lib/contexto.js`: contexto de React con `colorMateria` y `fotoDe`. `src/lib/colores.js`: paleta y color por defecto.
+- `src/components/Avatar.jsx`: foto o iniciales. `src/components/TagMateria.jsx`: etiqueta de la materia (en gris desde la v6).
+- `src/lib/contexto.js`: contexto de React con `fotoDe` y `equipos` (en la v5.1 también `colorMateria`, que se sacó en la v6).
 - `src/lib/imagen.js`: recorta y achica la foto con `<canvas>`.
 - **Después de mergear, publicar `firestore.rules` en Firebase Console** (colección `contactos` y tope de la foto).
+
+## v6: rediseño de la interfaz
+
+- `src/components/Sidebar.jsx`: barra lateral: notificaciones y páginas arriba; nueva entrega, tema y perfil abajo. El perfil abre un menú (Ajustes, Ayuda, Cerrar sesión). Colapsable a íconos.
+- `src/views/VistaNotificaciones.jsx`: solicitudes de entregas y de compañeros juntas.
+- `src/components/MiCuenta.jsx`: las filas de Mi cuenta en Ajustes (foto, nombre, email, contraseña).
+- `src/views/VistaAjustes.jsx`: Mi cuenta (con zona de peligro: resetear y borrar), Estudio, Apariencia y Ayuda.
+- `src/views/VistaAyuda.jsx`: preguntas frecuentes.
+- `src/components/StepperHoras.jsx`: horas por día con − / + (1 a 24).
+- `src/services/cuenta.js`: `reauthenticateWithCredential`, `updatePassword`, `verifyBeforeUpdateEmail`,
+  `sendPasswordResetEmail` y `deleteUser`, más la limpieza de los datos de Firestore antes de borrar.
+- **Después de mergear, publicar `firestore.rules`** (borrar la propia ficha en `usuarios`).
