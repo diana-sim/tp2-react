@@ -4,6 +4,10 @@ Registro de los cambios de cada versión publicada de **Al día**.
 
 ## v7 — Buscador
 
+### Login animado
+- A la izquierda del login, una **vitrina** que se va turnando sola (cada 4,5 s, se pausa con el mouse encima) entre 4 escenas animadas: cargar entregas, desarmarlas en partes, el aviso de riesgo y el trabajo en grupo. Los puntitos muestran cuánto falta para la siguiente y sirven para saltar.
+- El texto y el formulario entran con una animación suave. En el celular queda sólo el texto que va cambiando, para que el formulario esté cerca. Respeta `prefers-reduced-motion`.
+
 ### Onboarding por pasos
 - La bienvenida ahora es un paso a paso (`Onboarding.jsx`, reemplaza a `Bienvenida.jsx`): hola con Posti → nombre → carrera y universidad → materias (a mano o con IA desde el plan de estudios) → horas por día → vista favorita → cómo se usa.
 - Animaciones en CSS puro (`@keyframes`): una entrega que viaja por el tablero, mini previews de cada vista, un semáforo que cambia según tus horas y tres mini tutoriales. Respetan `prefers-reduced-motion`.

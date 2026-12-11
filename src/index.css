@@ -1450,3 +1450,94 @@ h1, h2, h3, .vacio p, .vacio h3, .buscador-vacio p, .equipos-vacio p, .login-int
 @media (prefers-reduced-motion: reduce) {
   .onb, .onb *, .onb *::before, .onb *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- v7 · Login: vitrina animada de lo que hace la app ---------- */
+.login-split .login-intro > * { animation: vit-sube .6s ease both; }
+.login-split .login-intro > :nth-child(2) { animation-delay: .08s; }
+.login-split .login-intro > :nth-child(3) { animation-delay: .16s; }
+.login-split .login-intro > :nth-child(4) { animation-delay: .24s; }
+.login-split .login-caja { animation: vit-caja .7s cubic-bezier(.2, .8, .2, 1) both .1s; }
+
+.vitrina { display: flex; flex-direction: column; gap: 14px; max-width: 440px; }
+.vit-escenario { height: 230px; position: relative; }
+.esc { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-right: 92px; }
+.esc > .mascota { position: absolute; right: -4px; bottom: 0; animation: vit-pop .5s cubic-bezier(.3, 1.6, .5, 1) both .9s, onb-flota 3.2s ease-in-out infinite 1.4s; }
+.esc .login-entrega { animation: vit-entra .5s cubic-bezier(.2, .8, .2, 1) both; }
+.esc .barra i { display: block; height: 100%; border-radius: 99px; background: var(--tinta); }
+
+/* 1 · Entregas: aparecen escalonadas y las barras se llenan */
+.esc-entregas .login-entrega:nth-child(2) { animation-delay: .15s; }
+.esc-entregas .login-entrega:nth-child(3) { animation-delay: .3s; }
+.esc-entregas .barra i { width: var(--avance); transform-origin: left; animation: vit-llena 1s ease both .6s; }
+
+/* 2 · Partes: se tachan de a una y la barra avanza */
+.vit-parte { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--tinta-2); }
+.vit-parte > span { width: 15px; height: 15px; border-radius: 5px; border: 1.5px solid var(--linea-2); background: var(--panel); flex-shrink: 0; animation: vit-tilde .3s ease both; }
+.vit-parte em { font-style: normal; background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; animation: vit-tacha .3s ease both; }
+.esc-partes .vit-parte:nth-of-type(1) > span, .esc-partes .vit-parte:nth-of-type(1) em { animation-delay: .9s; }
+.esc-partes .vit-parte:nth-of-type(2) > span, .esc-partes .vit-parte:nth-of-type(2) em { animation-delay: 1.8s; }
+.esc-partes .vit-parte:nth-of-type(3) > span, .esc-partes .vit-parte:nth-of-type(3) em { animation-delay: 2.7s; }
+.esc-partes .barra { margin-top: 4px; }
+.esc-partes .barra i { width: 100%; transform-origin: left; transform: scaleX(0); animation: vit-pasos 2.7s steps(1, end) forwards .9s; transition: transform .3s; }
+.vit-cuenta::after { content: '0 de 3'; font-weight: 600; animation: vit-cuenta 2.7s steps(1, end) forwards .9s; }
+.esc-partes > .mascota { animation-delay: 2.9s, 3.4s; }
+
+/* 3 · Aviso: pasan los días y la etiqueta cambia de color */
+.vit-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0; }
+.vit-dias i { height: 18px; border-radius: 6px; background: var(--verde-bg); border: 1px solid var(--verde); animation: vit-dia .3s ease both; }
+.vit-dias i:nth-child(1) { animation-delay: .6s; } .vit-dias i:nth-child(2) { animation-delay: 1.1s; }
+.vit-dias i:nth-child(3) { animation-delay: 1.6s; } .vit-dias i:nth-child(4) { animation-delay: 2.1s; }
+.vit-calc { font-size: 12.5px; color: var(--tinta-2); }
+.vit-horas::after { content: '21 h'; animation: vit-horas 2.4s steps(1, end) forwards .6s; }
+.vit-sit::after { content: 'Con tiempo'; }
+.vit-sit { background: var(--verde-bg); color: var(--oliva-t); animation: vit-sit 2.4s steps(1, end) forwards .6s; }
+.vit-sit::after { animation: vit-sit-txt 2.4s steps(1, end) forwards .6s; }
+.esc-aviso > .mascota { animation-delay: 2.6s, 3.1s; }
+
+/* 4 · Grupo: se suman compañeros y se reparten las partes */
+.vit-avatares { display: flex; }
+.vit-av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; font-style: normal; color: var(--tinta); border: 2px solid var(--panel); }
+.vit-avatares .vit-av { margin-left: -6px; animation: vit-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+.vit-avatares .vit-av:nth-child(1) { animation-delay: .5s; } .vit-avatares .vit-av:nth-child(2) { animation-delay: .8s; } .vit-avatares .vit-av:nth-child(3) { animation-delay: 1.1s; }
+.av-rosa { background: var(--rosa); } .av-celeste { background: var(--celeste); } .av-verde { background: var(--verde); }
+.vit-asignada { justify-content: space-between; padding: 6px 8px; border-radius: 9px; background: var(--fondo-2); color: var(--tinta); }
+.vit-asignada em { background: none; animation: none; }
+.vit-asignada .vit-av { animation: vit-asigna .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.vit-asignada:nth-of-type(1) .vit-av { animation-delay: 1.6s; } .vit-asignada:nth-of-type(2) .vit-av { animation-delay: 2s; } .vit-asignada:nth-of-type(3) .vit-av { animation-delay: 2.4s; }
+
+/* Texto y puntitos (cada puntito activo se llena mientras dura la escena) */
+.vit-texto { display: flex; flex-direction: column; gap: 3px; min-height: 64px; animation: vit-sube .45s ease both; }
+.vit-texto b { font-family: var(--titulos); font-size: 19px; font-weight: 600; }
+.vit-texto span { font-size: 14.5px; opacity: .8; max-width: 40ch; }
+.vit-puntos { display: flex; gap: 6px; }
+.vit-puntos button { width: 22px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--tinta) 15%, transparent); overflow: hidden; transition: width .3s; padding: 0; }
+.vit-puntos button.on { width: 44px; background: color-mix(in srgb, var(--tinta) 22%, transparent); }
+.vit-puntos button.on:not(:has(i)) { background: var(--tinta); }
+.vit-puntos i { display: block; height: 100%; background: var(--tinta); transform-origin: left; animation: vit-llena linear both; }
+
+@keyframes vit-sube { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vit-caja { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@keyframes vit-entra { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes vit-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes vit-llena { from { transform: scaleX(0); } }
+@keyframes vit-tilde { to { background: var(--verde); border-color: var(--verde); } }
+@keyframes vit-tacha { to { background-size: 100% 1.5px; color: var(--tinta-3); } }
+@keyframes vit-pasos { 0% { transform: scaleX(.33); } 33% { transform: scaleX(.66); } 66%, 100% { transform: scaleX(1); } }
+@keyframes vit-cuenta { 0% { content: '1 de 3'; } 33% { content: '2 de 3'; } 66%, 100% { content: '¡Terminada!'; } }
+@keyframes vit-dia { to { background: var(--gris-bg); border-color: var(--linea); opacity: .45; } }
+@keyframes vit-horas { 0% { content: '15 h'; } 33% { content: '9 h'; } 66%, 100% { content: '6 h'; } }
+@keyframes vit-sit { 0% { background: var(--verde-bg); color: var(--oliva-t); } 33% { background: var(--durazno-bg); color: var(--ambar-t); } 66%, 100% { background: var(--rosa-bg); color: var(--rosa-t); } }
+@keyframes vit-sit-txt { 0% { content: 'Con tiempo'; } 33% { content: 'Justo'; } 66%, 100% { content: 'En riesgo'; } }
+@keyframes vit-asigna { from { opacity: 0; transform: translateX(-40px) scale(.5); } }
+
+/* Celular: sin el dibujo (para que el formulario quede cerca); queda el texto que va cambiando */
+@media (max-width: 860px) {
+  .vit-escenario { display: none; }
+  .vitrina { gap: 10px; }
+  .vit-texto { min-height: 58px; }
+  .vit-texto b { font-size: 16px; }
+  .vit-texto span { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-split *, .login-split *::before, .login-split *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
