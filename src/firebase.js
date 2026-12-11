@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
 
 // Leemos las claves del archivo .env
 const firebaseConfig = {
@@ -21,7 +21,8 @@ export const app = initializeApp(firebaseConfig)
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY
 if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
 if (RECAPTCHA_SITE_KEY) {
-  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true })
+  // Proveedor: Fraud Defense (ex reCAPTCHA Enterprise). Google dejó de admitir el reCAPTCHA "clásico" en App Check.
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true })
 }
 
 // Exportamos lo que vamos a usar en la app
