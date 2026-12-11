@@ -1177,3 +1177,55 @@ button:focus:not(:focus-visible) { outline: none; }
 .selector { border-radius: 999px; }
 .selector-op { border-radius: 999px; }
 .vista-op.on { border-color: var(--rosa-t); background: var(--rosa-f); }
+
+/* ---------- v6: Mi ritmo rediseñado (medidor, consejo, tendencia, barras por materia) ---------- */
+.ritmo-arriba { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; margin-bottom: 20px; align-items: stretch; }
+.ritmo-abajo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ritmo-arriba .card, .ritmo-abajo .card { margin: 0; }
+.main > .card { margin-bottom: 20px; }
+.ritmo-veredicto .ritmo-tit.grande { font-size: clamp(24px, 2.6vw, 32px); margin-bottom: 18px; }
+
+.medidor { position: relative; padding-top: 34px; margin-bottom: 18px; }
+.medidor-barra { position: relative; height: 12px; border-radius: 99px; background: linear-gradient(90deg, var(--celeste) 0%, var(--verde) 50%, var(--rosa) 100%); }
+.medidor-justo { position: absolute; left: 47.5%; width: 5%; top: -4px; bottom: -4px; border-radius: 4px; border: 2px solid var(--panel); }
+.medidor-marca { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 15px; white-space: nowrap; }
+.medidor-marca::after { content: ''; width: 4px; height: 26px; margin-top: 2px; border-radius: 2px; background: currentColor; }
+.medidor-etq { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; color: var(--tinta-2); }
+
+.consejo { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.consejo-sub { background: var(--rosa-bg); } .consejo-sobre { background: var(--celeste-bg); } .consejo-bien { background: var(--verde-bg); }
+.consejo-t { font-size: 15.5px; line-height: 1.45; flex: 1 1 260px; }
+.consejo-ej { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--tinta-2); white-space: nowrap; }
+.consejo-ej b { font-family: var(--titulos); font-size: 22px; color: var(--tinta); }
+
+.tendencia { width: 100%; }
+.tendencia svg { display: block; overflow: visible; }
+.zona-mas { fill: var(--rosa-bg); } .zona-menos { fill: var(--celeste-bg); }
+.eje { stroke: var(--linea); } .eje-cero { stroke: var(--oliva-t); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.eje-t { fill: var(--tinta-3); font-size: 12px; }
+.tend-linea { fill: none; stroke: var(--tinta-3); stroke-width: 2; }
+.tend-punto { cursor: pointer; }
+.tend-punto circle { stroke: var(--panel); stroke-width: 2.5; transition: r .15s; }
+.tend-punto:hover circle, .tend-punto:focus circle { r: 9; }
+.tend-punto:focus { outline: none; }
+.tendencia-frase { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+.tendencia-mejora { color: var(--oliva-t); } .tendencia-empeora { color: var(--rosa-t); } .tendencia-igual { color: var(--tinta-2); }
+
+.divergente { display: grid; gap: 4px; }
+.div-cab, .div-fila { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 52px; gap: 12px; }
+.div-cab { font-size: 12px; color: var(--tinta-3); }
+.div-cab-l { display: flex; justify-content: space-between; }
+.div-fila { align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+.div-nom { line-height: 1.3; }
+.div-pista { position: relative; height: 14px; }
+.div-pista::before { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1.5px; background: var(--tinta-3); }
+.div-pista i { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+.div-pista i.mas { background: var(--rosa); } .div-pista i.menos { background: var(--celeste); } .div-pista i.justo { background: var(--verde); }
+.div-val { text-align: right; font-size: 13.5px; }
+.comp-dif.ritmo-sub { color: var(--rosa-t); font-weight: 700; }
+.comp-dif.ritmo-sobre { color: var(--celeste-t); font-weight: 700; }
+.comp-dif.ritmo-bien { color: var(--oliva-t); font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .ritmo-arriba, .ritmo-abajo { grid-template-columns: minmax(0, 1fr); }
+}

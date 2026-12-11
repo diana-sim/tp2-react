@@ -41,6 +41,14 @@ Registro de los cambios de cada versión publicada de **Al día**.
   El color queda para dos cosas: la urgencia de una entrega (rojo = vencida o en riesgo, ámbar =
   justo o vence pronto, verde = con tiempo) y la columna del tablero. Así no hay tres códigos de
   color mezclados. Se borró `src/lib/colores.js` y la paleta de Mis materias.
+- **Mi ritmo rediseñado:** más visual y con consejos para usar el dato.
+  - Un medidor muestra dónde estás entre "te sobra tiempo" y "te falta tiempo".
+  - Consejo claro: si subestimás, "sumale un X% de tiempo"; si sobrestimás, "podés calcular un X%
+    menos"; con un ejemplo (si pensás 4 h → reservá…).
+  - *Cómo venís calculando*: gráfico de tendencia (SVG) con cuánto le erraste a cada entrega en orden
+    de fecha, y una frase que dice si vas mejorando (compara la primera mitad con la segunda).
+  - *Por materia*: barras que salen del centro (a la izquierda te lleva menos, a la derecha más) y en
+    cuál le errás más.
 - **Horas por día con stepper:** en Ajustes y en Mi ritmo, botones − / + y el número se puede
   escribir (de 1 a 24 horas). Antes eran opciones fijas (1 a 8).
 - **Cargar plan de estudios desde Ajustes:** al lado de *Editar materias* hay un botón para subir el
