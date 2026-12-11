@@ -3,10 +3,10 @@ import { DatosApp } from './lib/contexto.js';
 import {
   leerTareas, crearTarea, actualizarTarea, borrarTarea, leerPreferencias, guardarPreferencias,
   quitarMiembro, migrarTareasViejas, actualizarFichaEnTareas,
-  invitarPersona, cancelarInvitacion, leerInvitaciones, aceptarInvitacion, rechazarInvitacion,
+  invitarPersona, cancelarInvitacion, leerInvitaciones, escucharInvitaciones, aceptarInvitacion, rechazarInvitacion,
 } from './services/tareas.js';
 import { registrarUsuario, buscarPorEmail, guardarFoto, leerFichas } from './services/usuarios.js';
-import { leerContactos, enviarSolicitudContacto, aceptarContacto, borrarContacto } from './services/contactos.js';
+import { leerContactos, escucharContactos, enviarSolicitudContacto, aceptarContacto, borrarContacto } from './services/contactos.js';
 import VistaCompaneros from './views/VistaCompaneros.jsx';
 import VistaNotificaciones from './views/VistaNotificaciones.jsx';
 import VistaAjustes from './views/VistaAjustes.jsx';
@@ -141,6 +141,17 @@ export default function App() {
     });
     return dejarDeEscuchar;
   }, []);
+
+  // ---------- solicitudes en vivo ----------
+  // Mientras haya alguien conectado, escuchamos las solicitudes de compañeros y de entregas:
+  // si alguien te manda una, aparece sin recargar. Al salir (o cambiar de cuenta), dejamos de escuchar.
+  useEffect(() => {
+    if (!uid) return;
+    const alFallar = que => e => console.warn(`No se pudieron escuchar ${que}. ¿Publicaste las reglas?`, e);
+    const dejarContactos = escucharContactos(uid, setContactos, alFallar('los compañeros'));
+    const dejarInvitaciones = escucharInvitaciones(uid, setInvitaciones, alFallar('las solicitudes'));
+    return () => { dejarContactos(); dejarInvitaciones(); };
+  }, [uid]);
 
   // ---------- feriados (API externa, v4) ----------
   // Traemos este año y el que viene (en diciembre ya importa enero).
