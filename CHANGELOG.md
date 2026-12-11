@@ -4,6 +4,9 @@ Registro de los cambios de cada versión publicada de **Al día**.
 
 ## v7 — Buscador
 
+### Solicitudes en vivo
+- Las solicitudes de compañeros y de entregas compartidas llegan sin recargar la página: `onSnapshot` de Firestore escucha los cambios (`escucharContactos` en `services/contactos.js`, `escucharInvitaciones` en `services/tareas.js`), dentro de un `useEffect` en `App.jsx` que deja de escuchar al salir.
+
 ### Login animado
 - A la izquierda del login, una **vitrina** que se va turnando sola (cada 4,5 s, se pausa con el mouse encima) entre 4 escenas animadas: cargar entregas, desarmarlas en partes, el aviso de riesgo y el trabajo en grupo. Los puntitos muestran cuánto falta para la siguiente y sirven para saltar.
 - El texto y el formulario entran con una animación suave. En el celular queda sólo el texto que va cambiando, para que el formulario esté cerca. Respeta `prefers-reduced-motion`.

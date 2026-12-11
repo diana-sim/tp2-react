@@ -10,7 +10,7 @@
 //
 // El id es "uidA_uidB" con los dos uid ordenados: así entre dos personas hay UN solo
 // documento, lo mande quien lo mande (no se pueden duplicar solicitudes).
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from '../firebase.js';
 
 const idPar = (a, b) => [a, b].sort().join('_');
@@ -19,6 +19,17 @@ const idPar = (a, b) => [a, b].sort().join('_');
 export async function leerContactos(uid) {
   const r = await getDocs(query(collection(db, 'contactos'), where('miembros', 'array-contains', uid)));
   return r.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+// En vivo: avisa cada vez que cambia alguna relación (llega una solicitud, la aceptan, la borran).
+// onSnapshot deja la consulta "escuchando": Firestore manda los datos al principio y en cada cambio.
+// Devuelve la función para dejar de escuchar (la usamos como limpieza del useEffect).
+export function escucharContactos(uid, alCambiar, alFallar) {
+  return onSnapshot(
+    query(collection(db, 'contactos'), where('miembros', 'array-contains', uid)),
+    r => alCambiar(r.docs.map(d => ({ id: d.id, ...d.data() }))),
+    alFallar,
+  );
 }
 
 // Envía una solicitud. Si la otra persona ya me había mandado una, la acepta directamente.

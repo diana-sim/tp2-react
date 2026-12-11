@@ -20,7 +20,7 @@
 // migrarTareasViejas() trae al modelo nuevo las entregas creadas con v1 y v2.
 import {
   addDoc, arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc,
-  getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch,
+  getDoc, getDocs, onSnapshot, query, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '../firebase.js';
 
@@ -107,6 +107,16 @@ export const rechazarInvitacion = cancelarInvitacion;
 export async function leerInvitaciones(uid) {
   const resultado = await getDocs(query(tareas(), where('invitados', 'array-contains', uid)));
   return porFecha(resultado.docs.map(d => completar({ id: d.id, ...d.data() })));
+}
+
+// En vivo: las solicitudes llegan sin recargar (onSnapshot avisa en cada cambio).
+// Devuelve la función para dejar de escuchar.
+export function escucharInvitaciones(uid, alCambiar, alFallar) {
+  return onSnapshot(
+    query(tareas(), where('invitados', 'array-contains', uid)),
+    r => alCambiar(porFecha(r.docs.map(d => completar({ id: d.id, ...d.data() })))),
+    alFallar,
+  );
 }
 
 // 3. Aceptar: en UNA sola escritura sale de invitados y entra a miembros.
