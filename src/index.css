@@ -1148,3 +1148,21 @@ button:focus:not(:focus-visible) { outline: none; }
 @media (prefers-color-scheme: dark) { :root[data-tema="sistema"] .login-fondo i { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .login-fondo i { animation: none; } }
 @media (max-width: 860px) { .login-fondo i { width: 80% !important; } }
+
+/* ---------- v6: mismo margen a los dos lados; el formulario manda ---------- */
+.login-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  column-gap: clamp(32px, 6vw, 112px);
+  align-items: center;
+  padding-inline: max(6vw, 24px);
+}
+.login-split .login-intro { padding: 48px 0; }
+.login-split .login-intro h2 { font-size: clamp(28px, 3vw, 40px); }
+.login-split .login-lado { padding: 48px 0; place-items: center end; }
+.login-split .login-caja { width: 100%; max-width: 440px; padding: 44px 40px; box-shadow: 0 30px 90px rgba(60, 20, 50, .24); }
+@media (max-width: 860px) {
+  .login-split { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+  .login-split .login-intro { padding: 28px 4px 20px; }
+  .login-split .login-lado { padding: 0 0 40px; place-items: center; }
+  .login-split .login-caja { padding: 32px 24px; }
+}
